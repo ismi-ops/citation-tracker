@@ -1,0 +1,56 @@
+aics_id,protein,gene_symbol,zygosity,structure
+AICS-0005,paxillin,PXN,mono,matrix adhesions
+AICS-0010,Sec61 beta,SEC61B,mono,endoplasmic reticulum
+AICS-0011,Tom20,TOMM20,mono,mitochondria
+AICS-0012,alpha-tubulin,TUBA1B,mono,microtubules
+AICS-0013,lamin B1,LMNB1,mono,nuclear envelope
+AICS-0014,fibrillarin,FBL,mono,nucleolus (dense fibrillar component)
+AICS-0016,beta-actin,ACTB,mono,actin filaments
+AICS-0017,desmoplakin,DSP,mono,desmosomes
+AICS-0022,LAMP-1,LAMP1,mono,lysosomes
+AICS-0023,tight junction protein ZO-1,TJP1,mono,tight junctions
+AICS-0024,non-muscle myosin heavy chain,MYH10,mono,actomyosin bundles
+AICS-0025,sialyltransferase 1,ST6GAL1,mono; bi,Golgi
+AICS-0030,autophagy-related protein (LC3B),MAP1LC3B,mono,autophagosomes
+AICS-0031,alpha-tubulin,TUBA1B,mono,microtubules
+AICS-0032,centrin-2,CETN2,mono,centrioles
+AICS-0033,peroxisomal membrane protein,SLC25A17,mono,peroxisomes
+AICS-0034,lamin B1,LMNB1,mono,nuclear envelope
+AICS-0036,mEGFP,AAVS1,mono,cytoplasm and nucleus
+AICS-0037,troponin I (slow skeletal),TNNI1,mono,sarcomeric thin filaments
+AICS-0040,Ras-related protein Rab-5A,RAB5A,mono; bi,endosomes
+AICS-0046,SERCA2,ATP2A2,mono,sarcoplasmic reticulum
+AICS-0048,titin,TTN,mono,sarcomeres (M-line)
+AICS-0052,MLC-2a,MYL7,mono,sarcomeric thick filaments
+AICS-0053,connexin-43,GJA1,mono,gap junctions
+AICS-0054,CAAX domain of K-Ras,AAVS1,mono,plasma membrane
+AICS-0057,nucleophosmin,NPM1,mono,nucleolus (granular component)
+AICS-0058,beta-catenin,CTNNB1,mono,adherens junctions
+AICS-0059,Sec61 beta; lamin B1,SEC61B; LMNB1,mono,endoplasmic reticulum; nuclear envelope
+AICS-0060,MLC-2v,MYL2,mono,sarcomeric thick filaments
+AICS-0061,histone H2B type 1-J,HIST1H2BJ,mono,histones
+AICS-0063,dystrophin,DMD,mono,costameres
+AICS-0068,SMC protein 1A,SMC1A,mono,cohesins
+AICS-0069,nucleoporin Nup153,NUP153,mono,nuclear pores
+AICS-0074,transcription factor SOX-2,SOX2,mono,transcription factor
+AICS-0075,alpha-actinin-2,ACTN2,mono,sarcomeric z-disks
+AICS-0078,Tom20; alpha-tubulin,TOMM20; TUBA1B,mono,mitochondria; microtubules
+AICS-0080,RNA-binding protein FUS,FUS,mono,paraspeckles / stress granules
+AICS-0082,Ras GTPase-activating protein-binding protein 1,G3BP1,mono,stress granules
+AICS-0083,mRNA-decapping enzyme 1A,DCP1A,mono; bi,processing bodies (P-bodies)
+AICS-0084,fibrillarin; nucleophosmin,FBL; NPM1,mono,nucleolus
+AICS-0086,fibrillarin; nucleophosmin; nucleolar transcription factor 1,FBL; NPM1; UBTF,mono,nucleolus
+AICS-0087,mitochondrial transcription factor A,TFAM,mono,mitochondrial nucleoids
+AICS-0088,proliferating cell nuclear antigen,PCNA,mono,DNA replication foci
+AICS-0089,fibrillarin; nucleophosmin; dCas9-KRAB,FBL; NPM1; CLYBL,mono,nucleolus; nucleus
+AICS-0090,dCas9-KRAB,CLYBL,mono,nucleus
+AICS-0093,telomeric repeat-binding factor 2,TERF2,mono,telomeres
+AICS-0094,SON,SON,mono,nuclear speckles
+AICS-0095,EZH2,EZH2,mono,polycomb repressive complex
+AICS-0096,RPB1,POLR2A,mono,RNA polymerase II
+AICS-0099,CCCTC-binding factor (CTCF),CTCF,mono,CTCF-binding sites
+AICS-0102,mitochondrial targeting sequence,AAVS1,mono,mitochondrial matrix
+AICS-0114,E-cadherin,CDH1,mono; bi,adherens junctions
+AICS-0120,Tom20; mitochondrial targeting sequence,TOMM20; AAVS1,mono,mitochondria; mitochondrial matrix
+AICS-0122,T-box protein (eomesodermin),EOMES,mono,transcription factor
+AICS-0126,vascular endothelial (VE)-cadherin,CDH5,mono; bi,endothelial adherens junctions

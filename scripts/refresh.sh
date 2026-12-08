@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Full refresh: website -> publication list -> DOIs -> watchlist -> citing papers -> encrypted page.
+# Needs SITE_PASSWORD in the environment. Run from the repo root.
+set -euo pipefail
+mkdir -p build site-out
+curl -sSf --retry 3 https://www.allencell.org/publications.html -o build/pubs.html
+python3 -I scripts/parse_publications.py build/pubs.html data/publications_raw.csv
+python3 -I scripts/match_dois.py data/publications_raw.csv data/publications_matched.csv data/overrides.csv
+python3 -I scripts/build_watchlist.py data/publications_matched.csv data/overrides.csv data/watchlist.csv
+
+prev=$(wc -l < data/citations.csv 2>/dev/null || echo 0)
+cp data/citations.csv build/citations.prev.csv 2>/dev/null || true
+python3 -I scripts/pull_citations.py data/watchlist.csv data/citations.csv
+now=$(wc -l < data/citations.csv)
+# Safety net: a partial OpenAlex outage must not wipe history (it would also reset "new" flags).
+if [ "$prev" -gt 100 ] && [ "$now" -lt $(( prev * 9 / 10 )) ]; then
+  echo "citations dropped from $prev to $now rows - keeping the previous file and stopping" >&2
+  cp build/citations.prev.csv data/citations.csv
+  exit 1
+fi
+python3 -I scripts/build_site.py data/watchlist.csv data/citations.csv site/template.html site-out/index.html

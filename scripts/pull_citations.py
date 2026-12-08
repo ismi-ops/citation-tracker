@@ -1,0 +1,60 @@
+"""Pull papers citing each watchlist entry from OpenAlex.
+Usage: SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 -I pull_citations.py watchlist.csv out.csv
+Skips watchlist rows that were dropped (status not 'matched'). Re-runnable: output is
+rebuilt each time; 'first_seen' is preserved from the previous output so new papers can be flagged.
+"""
+import csv, datetime, json, os, sys, time, urllib.parse, urllib.request
+
+API = "https://api.openalex.org/works"
+SEL = "id,doi,title,publication_date,publication_year,type,primary_location,authorships"
+
+def get(url):
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "cell-science-citation-tracker"}), timeout=60) as r:
+                return json.load(r)
+        except Exception as e:
+            err = e; time.sleep(2 * (i + 1))
+    print("  failed:", err, file=sys.stderr); return None
+
+src, out = sys.argv[1], sys.argv[2]
+prev = {}
+if os.path.exists(out):
+    for r in csv.DictReader(open(out, encoding="utf-8")):
+        prev[(r["cited_oa_id"], r["citing_oa_id"])] = r["first_seen"]
+today = datetime.date.today().isoformat()
+
+rows = []
+watch = [r for r in csv.DictReader(open(src, encoding="utf-8")) if r["status"] == "matched" and r["oa_id"]]
+for n, w in enumerate(watch, 1):
+    wid = w["oa_id"].rsplit("/", 1)[-1]
+    page, got = 1, 0
+    while True:
+        d = get(f"{API}?filter=cites:{wid}&per-page=200&page={page}&select={SEL}")
+        if not d: break
+        for c in d["results"]:
+            auths = c.get("authorships") or []
+            insts = sorted({i.get("display_name", "") for a in auths for i in a.get("institutions", []) if i.get("display_name")})
+            loc = (c.get("primary_location") or {}).get("source") or {}
+            key = (w["oa_id"], c["id"])
+            rows.append({
+                "cited_oa_id": w["oa_id"], "cited_doi": w["doi"], "cited_title": w["title"],
+                "citing_oa_id": c["id"], "citing_doi": (c.get("doi") or "").replace("https://doi.org/", ""),
+                "citing_title": c.get("title") or "", "citing_date": c.get("publication_date") or "",
+                "citing_year": c.get("publication_year") or "", "citing_type": c.get("type") or "",
+                "venue": loc.get("display_name") or "",
+                "first_author": auths[0]["author"]["display_name"] if auths else "",
+                "last_author": auths[-1]["author"]["display_name"] if auths else "",
+                "n_authors": len(auths), "institutions": "; ".join(insts[:6]),
+                "first_seen": prev.get(key, today),
+            })
+            got += 1
+        if len(d["results"]) < 200 or page >= 50:   # last page (page paging caps at 10,000 results)
+            break
+        page += 1
+        time.sleep(0.2)
+    print(f"{n:>2}/{len(watch)} {got:>5} citing  (OpenAlex says {w['cited_by_count']})  {w['title'][:55]}")
+
+with open(out, "w", newline="", encoding="utf-8") as f:
+    wr = csv.DictWriter(f, fieldnames=list(rows[0].keys())); wr.writeheader(); wr.writerows(rows)
+print("total rows:", len(rows), "| unique citing papers:", len({r['citing_oa_id'] for r in rows}))
