@@ -3,13 +3,17 @@ Usage: SITE_PASSWORD=... python3 -I build_site.py watchlist.csv citations.csv te
 The data is encrypted in the output (AES-256-GCM, key from PBKDF2-SHA256), so the page and the
 site files are unreadable without the password. The password is never written to disk.
 """
-import base64, csv, datetime, hashlib, json, os, sys
+import base64, csv, datetime, hashlib, html, json, os, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 watch_p, cit_p, tpl_p, out_p = sys.argv[1:5]
 pw = os.environ.get("SITE_PASSWORD", "")
 if len(pw) < 8:
     sys.exit("Set SITE_PASSWORD (at least 8 characters) in the environment.")
+
+def clean(x):
+    """Titles from OpenAlex / Europe PMC can carry HTML tags and entities (<i>, &gt;): store plain text."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", x or ""))).strip()
 
 pubs = []
 for r in csv.DictReader(open(watch_p, encoding="utf-8")):
@@ -25,7 +29,7 @@ for r in csv.DictReader(open(cit_p, encoding="utf-8")):
     c = citing.get(r["citing_oa_id"])
     if not c:
         c = citing[r["citing_oa_id"]] = {
-            "t": r["citing_title"], "doi": r["citing_doi"], "d": r["citing_date"], "y": r["citing_year"],
+            "t": clean(r["citing_title"]), "doi": r["citing_doi"], "d": r["citing_date"], "y": r["citing_year"],
             "ty": r["citing_type"], "v": r["venue"], "fa": r["first_author"], "la": r["last_author"],
             "n": r["n_authors"], "in": [i for i in r["institutions"].split("; ") if i],
             "fs": r["first_seen"], "p": []}
@@ -45,8 +49,8 @@ if len(sys.argv) > 6 and os.path.exists(sys.argv[5]):
         m = by_paper.get(r["paper_key"])
         if not m:
             m = by_paper[r["paper_key"]] = {
-                "t": r["title"], "doi": r["doi"], "pmc": r["pmcid"], "d": r["pub_date"], "y": r["pub_year"],
-                "j": r["journal"], "fa": r["first_author"], "la": r["last_author"], "n": r["n_authors"],
+                "t": clean(r["title"]), "doi": r["doi"], "pmc": r["pmcid"], "d": r["pub_date"], "y": r["pub_year"],
+                "j": clean(r["journal"]), "fa": r["first_author"], "la": r["last_author"], "n": r["n_authors"],
                 "pre": r["is_preprint"] == "yes", "al": r["is_allen"] == "yes", "ours": r["cites_ours"] == "yes",
                 "fs": r["first_seen"], "l": []}
         m["l"].append([r["aics_id"], r["role"], r["section"], r["context"]])
