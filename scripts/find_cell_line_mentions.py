@@ -107,6 +107,42 @@ def context_for(pmcid):
     return found
 
 # ---------- run ----------
+if os.environ.get("RETRY_UNVERIFIED") and os.path.exists(out_p):
+    # Cheap repair pass over an existing output: re-read full text that failed before (gently, 2 at a time)
+    # and fill in journal names. No new searching.
+    rows = list(csv.DictReader(open(out_p, encoding="utf-8")))
+    todo = sorted({r["pmcid"] for r in rows if r["role"] == "unverified" and r["pmcid"]})
+    print(len(todo), "papers to retry", flush=True)
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        got = dict(zip(todo, ex.map(context_for, todo)))
+    keep, fixed, dropped = [], 0, 0
+    for r in rows:
+        c = got.get(r["pmcid"]) if r["role"] == "unverified" and r["pmcid"] else None
+        if c is None:
+            keep.append(r); continue
+        num = -1 if r["aics_id"] == "COLLECTION" else int(r["aics_id"].split("-")[1])
+        hit = c.get(num)
+        if not hit:
+            dropped += 1; continue          # full text read, ID not actually there
+        r["role"], r["section"], r["context"] = hit
+        fixed += 1; keep.append(r)
+    need = sorted({r["pmcid"] for r in keep if r["pmcid"] and not r["journal"]})
+    jmap = {}
+    for i in range(0, len(need), 40):
+        q = " OR ".join(f"PMCID:{x}" for x in need[i:i + 40])
+        raw = fetch(f"{BASE}/search?query={urllib.parse.quote(q)}&format=json&resultType=lite&pageSize=100")
+        for x in (json.loads(raw).get("resultList", {}).get("result", []) if raw else []):
+            jmap[x.get("pmcid")] = x.get("journalTitle", "")
+    for r in keep:
+        if not r["journal"] and r["pmcid"] in jmap:
+            r["journal"] = jmap[r["pmcid"]]
+    with open(out_p, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(keep[0].keys())); w.writeheader(); w.writerows(keep)
+    from collections import Counter
+    print(f"verified {fixed} rows, dropped {dropped} false hits, journals filled {sum(1 for r in keep if r['journal'])}/{len(keep)}")
+    print("roles:", dict(Counter(r["role"] for r in keep)))
+    sys.exit(0)
+
 lines = list(csv.DictReader(open(lines_p, encoding="utf-8")))[:max_lines]
 our_dois = {r["citing_doi"].lower() for r in csv.DictReader(open(cit_p, encoding="utf-8")) if r["citing_doi"]}
 prev = {}
@@ -152,7 +188,7 @@ for key, r in papers.items():
             "aics_id": qid, "gene_symbol": gene_of.get(qid, ""), "paper_key": key,
             "pmcid": r.get("pmcid", ""), "pmid": r.get("pmid", ""), "doi": doi, "source": r.get("source", ""),
             "title": " ".join((r.get("title") or "").split()), "first_author": first, "last_author": last,
-            "n_authors": len(authors) or "", "journal": r.get("journalTitle") or (r.get("bookOrReportDetails") or {}).get("publisher", "") or "",
+            "n_authors": len(authors) or "", "journal": ((r.get("journalInfo") or {}).get("journal") or {}).get("title") or r.get("journalTitle") or (r.get("bookOrReportDetails") or {}).get("publisher", "") or "",
             "pub_date": r.get("firstPublicationDate") or r.get("pubYear", ""), "pub_year": r.get("pubYear", ""),
             "is_preprint": "yes" if r.get("source") == "PPR" or (r.get("pubTypeList", {}) or {}).get("pubType") == "preprint" else "no",
             "is_allen": "yes" if "allen institute" in blob else "no",
