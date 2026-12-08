@@ -1,5 +1,5 @@
 """Build the encrypted dashboard page.
-Usage: SITE_PASSWORD=... python3 -I build_site.py watchlist.csv citations.csv template.html out.html
+Usage: SITE_PASSWORD=... python3 -I build_site.py watchlist.csv citations.csv template.html out.html [mentions.csv cell_lines.csv]
 The data is encrypted in the output (AES-256-GCM, key from PBKDF2-SHA256), so the page and the
 site files are unreadable without the password. The password is never written to disk.
 """
@@ -33,11 +33,33 @@ for r in csv.DictReader(open(cit_p, encoding="utf-8")):
     c["fs"] = min(c["fs"], r["first_seen"])
 
 rows = sorted(citing.values(), key=lambda c: c["d"], reverse=True)
+
+# ---- optional: cell line mentions (one entry per paper, with a note per line)
+lines_out, mentions_out = [], []
+if len(sys.argv) > 6 and os.path.exists(sys.argv[5]):
+    meta = {r["aics_id"]: r for r in csv.DictReader(open(sys.argv[6], encoding="utf-8"))}
+    lines_out = [{"id": k, "gene": v["gene_symbol"], "protein": v["protein"], "structure": v["structure"]} for k, v in meta.items()]
+    lines_out.append({"id": "COLLECTION", "gene": "", "protein": "Allen Cell Collection (general mention)", "structure": ""})
+    by_paper = {}
+    for r in csv.DictReader(open(sys.argv[5], encoding="utf-8")):
+        m = by_paper.get(r["paper_key"])
+        if not m:
+            m = by_paper[r["paper_key"]] = {
+                "t": r["title"], "doi": r["doi"], "pmc": r["pmcid"], "d": r["pub_date"], "y": r["pub_year"],
+                "j": r["journal"], "fa": r["first_author"], "la": r["last_author"], "n": r["n_authors"],
+                "pre": r["is_preprint"] == "yes", "al": r["is_allen"] == "yes", "ours": r["cites_ours"] == "yes",
+                "fs": r["first_seen"], "l": []}
+        m["l"].append([r["aics_id"], r["role"], r["section"], r["context"]])
+        m["fs"] = min(m["fs"], r["first_seen"])
+    rank = {"methods": 0, "text": 1, "acknowledgments/other": 2, "unverified": 3}
+    for m in by_paper.values():
+        m["role"] = min((x[1] for x in m["l"]), key=lambda x: rank.get(x, 9))
+    mentions_out = sorted(by_paper.values(), key=lambda m: m["d"], reverse=True)
 first_seen = sorted({c["fs"] for c in rows})
 payload = {
     "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
     "baseline": first_seen[0] if first_seen else "",   # the first-ever pull: nothing counts as "new" then
-    "pubs": pubs, "citing": rows,
+    "pubs": pubs, "citing": rows, "lines": lines_out, "mentions": mentions_out,
 }
 data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
@@ -50,4 +72,4 @@ enc = {"salt": base64.b64encode(salt).decode(), "iv": base64.b64encode(iv).decod
 html = open(tpl_p, encoding="utf-8").read().replace("__ENCRYPTED__", json.dumps(enc))
 os.makedirs(os.path.dirname(out_p) or ".", exist_ok=True)
 open(out_p, "w", encoding="utf-8").write(html)
-print(f"{len(pubs)} publications, {len(rows)} citing papers -> {out_p} ({len(html)//1024} KB, encrypted)")
+print(f"{len(pubs)} publications, {len(rows)} citing papers, {len(mentions_out)} papers mentioning cell lines -> {out_p} ({len(html)//1024} KB, encrypted)")

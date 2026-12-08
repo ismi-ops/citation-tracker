@@ -71,6 +71,11 @@ svg text{fill:var(--text-2);font-size:11px}
 #lock input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);margin:10px 0}
 #lock .err{color:#c0392b;min-height:18px;font-size:13px}
 .hidden{display:none!important}
+.tag{display:inline-block;border:1px solid var(--border);border-radius:4px;padding:0 6px;font-size:11px;margin:0 4px 2px 0;white-space:nowrap}
+.tag.strong{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+mark{background:var(--new-bg);color:var(--new-ink);border-radius:2px;padding:0 2px}
+details summary{cursor:pointer;color:var(--accent-ink);font-size:12px}
+details p{margin:4px 0 0;font-size:12px;color:var(--text-2)}
 .note{font-size:12px;color:var(--text-2);margin-top:10px}
 </style>
 </head>
@@ -106,6 +111,29 @@ svg text{fill:var(--text-2);font-size:11px}
       <th>Publication</th><th class="num">Year</th><th class="num">Citing papers</th><th class="num">Last 12 months</th>
     </tr></thead><tbody></tbody></table></div>
     <div class="note">Click a publication to see only the papers that cite it.</div></div>
+
+  <div class="card hidden" id="cl-card"><h2>Cell line use <span class="muted" id="cl-count"></span></h2>
+    <p class="note" style="margin:-4px 0 12px">Papers whose full text names an Allen Cell Collection line (AICS-xxxx) or the collection itself. Only open-access full text can be searched, so this undercounts real use.</p>
+    <div class="scroll"><table id="cltbl"><thead><tr>
+      <th>Line</th><th>Tagged protein (gene)</th><th>Structure</th><th class="num">Papers</th><th class="num">In methods</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="note">Click a line to see the papers that name it.</div>
+    <div class="filters" style="margin-top:14px">
+      <input type="search" id="mq" placeholder="Search title, author, journal" aria-label="Search cell line papers">
+      <select id="mline" aria-label="Cell line"></select>
+      <select id="mrole" aria-label="Where it appears"><option value="">Any mention</option><option value="methods">Methods section only</option></select>
+      <label class="chk"><input type="checkbox" id="mext" checked> Outside Allen Institute only</label>
+      <label class="chk"><input type="checkbox" id="mnew"> New since last update</label>
+      <button class="btn" id="mreset" type="button">Reset</button>
+      <button class="btn" id="mcsv" type="button">Download CSV</button>
+    </div>
+    <div class="scroll"><table id="mtbl"><thead><tr>
+      <th>Date</th><th>Paper</th><th>Authors (first / last)</th><th>Journal</th><th>Line(s)</th><th>Where named</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p><button class="btn hidden" id="mmore" type="button">Show more</button></p>
+    <div class="note">"Unverified" means the paper matched the search but its full text could not be read to confirm where the line is named.
+      "Also cites us" marks papers that also cite one of the tracked publications.</div>
+  </div>
 
   <div class="card"><h2>Citing papers <span class="muted" id="count"></span></h2>
     <div class="filters">
@@ -181,6 +209,7 @@ function start(D){
     [fmt(C.length), "citing papers (unique)"],
     [fmt(recent90), "published in the last 90 days"],
     [fmt(instSet.size), "institutions represented"],
+    ...(D.mentions && D.mentions.length ? [[fmt(D.mentions.filter(m => !m.al).length), "papers naming our cell lines (outside Allen)"]] : []),
     [anyNew ? fmt(C.filter(isNew).length) : "–", anyNew ? "new in the last 30 days" : "new papers appear after the next refresh"],
   ];
   $("#tiles").innerHTML = tiles.map(t => `<div class="tile"><div class="n">${t[0]}</div><div class="l">${esc(t[1])}</div></div>`).join("");
@@ -300,8 +329,74 @@ function start(D){
     a.download = "citing-papers.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
+
+  // ---- cell line mentions (optional section)
+  function cellLines(){
+    const M = D.mentions, L = D.lines, G = {q:"", line:"", role:"", ext:true, newOnly:false};
+    $("#cl-card").classList.remove("hidden");
+    const lineById = Object.fromEntries(L.map(l => [l.id, l]));
+    const lname = id => id === "COLLECTION" ? "Allen Cell Collection (general)" : id + (lineById[id] && lineById[id].gene ? " · " + lineById[id].gene : "");
+    const mFirst = M.reduce((a, m) => m.fs < a ? m.fs : a, "9999");
+    const mNew = m => m.fs > mFirst && m.fs >= newCut;
+    const roleLabel = {"methods":"Methods", "text":"Text", "acknowledgments/other":"Acknowledgments", "unverified":"Unverified"};
+    const hl = t => esc(t).replace(/(AICS[\s\-\u2010-\u2015_]*0*\d{1,4}|Allen Cell Collection)/gi, "<mark>$1</mark>");
+    $("#mline").innerHTML = opt("", "All lines") + L.map(l => opt(l.id, lname(l.id))).join("");
+    const mhay = m => m._h || (m._h = (m.t + " " + m.fa + " " + m.la + " " + m.j).toLowerCase());
+    function mmatch(m, ignoreLine){
+      if(G.ext && m.al) return false;
+      if(G.newOnly && !mNew(m)) return false;
+      if(G.q && !mhay(m).includes(G.q.toLowerCase())) return false;
+      return true;
+    }
+    const lineHits = (m, lineId) => m.l.filter(x => (!lineId || x[0] === lineId) && (!G.role || x[1] === G.role));
+    let mshown = 50, mcur = [];
+    function mrender(){
+      // lines table (reflects ext / search / new filters, not the line or role filter)
+      const base = M.filter(m => mmatch(m)), n = {}, nm = {};
+      base.forEach(m => m.l.forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; if(x[1] === "methods") nm[x[0]] = (nm[x[0]] || 0) + 1; }));
+      const rows = L.filter(l => n[l.id]).sort((a, b) => n[b.id] - n[a.id]);
+      $("#cltbl tbody").innerHTML = rows.map(l => `<tr class="clk${G.line === l.id ? " sel" : ""}" data-l="${esc(l.id)}">
+        <td>${esc(l.id === "COLLECTION" ? "Collection (general)" : l.id)}</td><td>${esc(l.protein)}${l.gene ? ` <span class="muted">(${esc(l.gene)})</span>` : ""}</td>
+        <td>${esc(l.structure)}</td><td class="num">${fmt(n[l.id])}</td><td class="num">${fmt(nm[l.id] || 0)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No papers match.</td></tr>';
+      $("#cltbl tbody").querySelectorAll("tr[data-l]").forEach(tr => tr.addEventListener("click", () => {
+        G.line = G.line === tr.dataset.l ? "" : tr.dataset.l; $("#mline").value = G.line; mshown = 50; mrender();
+        if(G.line) $("#mtbl").scrollIntoView({behavior:"smooth", block:"start"}); }));
+      // papers table
+      mcur = M.filter(m => mmatch(m) && lineHits(m, G.line).length);
+      $("#cl-count").textContent = `· ${fmt(mcur.length)} papers`;
+      $("#mtbl tbody").innerHTML = mcur.slice(0, mshown).map(m => {
+        const link = m.doi ? `https://doi.org/${m.doi}` : (m.pmc ? `https://europepmc.org/article/PMC/${m.pmc}` : "");
+        const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(m.t || "(untitled)")}</a>` : esc(m.t || "(untitled)");
+        const hits = lineHits(m, G.line);
+        const ctx = hits.filter(x => x[3]).slice(0, 3).map(x => `<p><b>${esc(x[0] === "COLLECTION" ? "Collection" : x[0])}</b>${x[2] ? ` · ${esc(x[2])}` : ""}: ${hl(x[3])}</p>`).join("");
+        const au = m.fa ? esc(m.fa) + (m.la && m.la !== m.fa ? " / " + esc(m.la) : "") + (m.n > 2 ? ` <span class="muted">(+${m.n - 2})</span>` : "") : "";
+        const flags = (mNew(m) ? '<span class="badge">NEW</span>' : "") + (m.pre ? '<span class="tag">preprint</span>' : "") + (m.al ? '<span class="tag">Allen</span>' : "") + (m.ours ? '<span class="tag">also cites us</span>' : "");
+        const where = [...new Set(hits.map(x => x[1]))].map(r => `<span class="tag${r === "methods" ? " strong" : ""}">${esc(roleLabel[r] || r)}</span>`).join("");
+        return `<tr><td class="num">${esc((m.d || m.y || "").slice(0, 10))}</td><td>${title}<div class="small">${flags}</div>${ctx ? `<details><summary>Show context</summary>${ctx}</details>` : ""}</td>
+          <td>${au}</td><td>${esc(m.j)}</td><td class="small">${hits.map(x => esc(x[0] === "COLLECTION" ? "Collection" : x[0])).filter((v, i, a) => a.indexOf(v) === i).join(", ")}</td><td>${where}</td></tr>`;
+      }).join("") || '<tr><td colspan="6" class="muted">No papers match these filters.</td></tr>';
+      $("#mmore").classList.toggle("hidden", mcur.length <= mshown);
+      $("#mmore").textContent = `Show more (${fmt(mcur.length - mshown)} left)`;
+    }
+    $("#mmore").addEventListener("click", () => { mshown += 100; mrender(); });
+    const mb = (id, key, ev = "change") => $(id).addEventListener(ev, e => { G[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value; mshown = 50; mrender(); });
+    mb("#mq", "q", "input"); mb("#mline", "line"); mb("#mrole", "role"); mb("#mext", "ext"); mb("#mnew", "newOnly");
+    $("#mreset").addEventListener("click", () => { Object.assign(G, {q:"", line:"", role:"", ext:true, newOnly:false});
+      $("#mq").value = ""; $("#mline").value = ""; $("#mrole").value = ""; $("#mext").checked = true; $("#mnew").checked = false; mshown = 50; mrender(); });
+    $("#mcsv").addEventListener("click", () => {
+      const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      const head = ["date", "title", "doi", "journal", "first_author", "last_author", "lines", "where_named", "allen_affiliated", "preprint", "also_cites_us", "context"];
+      const out = [head.join(",")].concat(mcur.map(m => { const h = lineHits(m, G.line);
+        return [m.d, m.t, m.doi, m.j, m.fa, m.la, h.map(x => x[0]).join("; "), h.map(x => x[1]).join("; "), m.al ? "yes" : "no", m.pre ? "yes" : "no", m.ours ? "yes" : "no", (h[0] && h[0][3]) || ""].map(q).join(","); }));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.join("\n")], {type:"text/csv"}));
+      a.download = "cell-line-papers.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    mrender();
+  }
+
   function render(){ chart(); insts(); pubTable(); list(); }
   render();
+  if(D.mentions && D.mentions.length) cellLines();
 }
 </script>
 </body>
