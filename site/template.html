@@ -9,36 +9,74 @@
 :root{
   color-scheme:light;
   --bg:#f6f7f9; --surface:#ffffff; --border:#dfe3e8; --grid:#e8ebef;
-  --text:#191919; --text-2:#5b6470; --accent:#257de0; --accent-ink:#0b4f9e;
-  --new-bg:#fff1d6; --new-ink:#7a4b00;
+  --text:#191919; --text-2:#5b6470; --accent:#6464FF; --accent-ink:#4a4ae8;
+  --new-bg:#fff1d6; --new-ink:#7a4b00; --land:#e3e7ec;
+  /* brand colors (marks) */
+  --c-blue:#6464FF; --c-rose:#FF00FF; --c-green:#CCE805; --c-orange:#FF6C00; --c-yellow:#FFEB23;
+  --c-violet:#8047DE; --c-ochre:#DE9C00; --c-teal:#00A89E; --c-pink:#D41459;
+  /* institution types (fixed color per type) */
+  --t-education:#6464FF; --t-company:#FF6C00; --t-government:#00A89E; --t-nonprofit:#8047DE;
+  --t-facility:#D41459; --t-healthcare:#DE9C00; --t-archive:#FF00FF; --t-other:#8a929c;
+  /* text-safe versions of brand colors */
+  --ink-teal:#007F77; --ink-violet:#6A35C8; --ink-pink:#B30F4C; --ink-ochre:#8A5F00; --ink-orange:#B84A00;
 }
 @media (prefers-color-scheme:dark){
   :root:where(:not([data-theme="light"])){
     color-scheme:dark;
     --bg:#121417; --surface:#191919; --border:#2c3138; --grid:#262b31;
-    --text:#efefef; --text-2:#9c9c9c; --accent:#338ced; --accent-ink:#7db6f5;
-    --new-bg:#3b2d0c; --new-ink:#f2c46d;
+    --text:#efefef; --text-2:#9c9c9c; --accent:#6464FF; --accent-ink:#9494FF;
+    --new-bg:#3b2d0c; --new-ink:#f2c46d; --land:#2a3037;
+    --c-orange:#EB5F00; --c-ochre:#C98A00; --c-rose:#E000E0;
+    --t-company:#EB5F00; --t-healthcare:#C98A00; --t-archive:#E000E0;
+    --ink-teal:#00C4B8; --ink-violet:#A27BF0; --ink-pink:#F0518A; --ink-ochre:#E0A82A; --ink-orange:#FF8A3D;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#121417; --surface:#191919; --border:#2c3138; --grid:#262b31;
-  --text:#efefef; --text-2:#9c9c9c; --accent:#338ced; --accent-ink:#7db6f5;
-  --new-bg:#3b2d0c; --new-ink:#f2c46d;
+  --text:#efefef; --text-2:#9c9c9c; --accent:#6464FF; --accent-ink:#9494FF;
+  --new-bg:#3b2d0c; --new-ink:#f2c46d; --land:#2a3037;
+  --c-orange:#EB5F00; --c-ochre:#C98A00; --c-rose:#E000E0;
+  --t-company:#EB5F00; --t-healthcare:#C98A00; --t-archive:#E000E0;
+  --ink-teal:#00C4B8; --ink-violet:#A27BF0; --ink-pink:#F0518A; --ink-ochre:#E0A82A; --ink-orange:#FF8A3D;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent-ink);text-decoration:none} a:hover{text-decoration:underline}
 button,select,input{font:inherit;color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
 h1{font-size:20px;margin:0} .sub{color:var(--text-2);font-size:13px}
 h2{font-size:15px;margin:0 0 10px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+/* collapsible cards */
+.card>h2.ch{cursor:pointer;user-select:none;display:flex;gap:8px;align-items:center;margin:0}
+.card>h2.ch::before{content:"\25BE";color:var(--text-2);font-size:12px;width:12px;flex:none}
+.card>h2.ch:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.card>h2.ch+*{margin-top:10px}
+.card.collapsed>h2.ch::before{content:"\25B8"}
+.card.collapsed>*:not(h2.ch){display:none}
+.brandbar{height:5px;border-radius:3px;margin:0 0 14px;
+  background:linear-gradient(90deg,var(--c-blue) 0 11.11%,var(--c-rose) 0 22.22%,var(--c-green) 0 33.33%,var(--c-orange) 0 44.44%,var(--c-yellow) 0 55.55%,var(--c-violet) 0 66.66%,var(--c-ochre) 0 77.77%,var(--c-teal) 0 88.88%,var(--c-pink) 0)}
+.tile{border-top:3px solid var(--c-blue)!important}
+.tile:nth-child(6n+2){border-top-color:var(--c-teal)!important} .tile:nth-child(6n+3){border-top-color:var(--c-violet)!important}
+.tile:nth-child(6n+4){border-top-color:var(--c-orange)!important} .tile:nth-child(6n+5){border-top-color:var(--c-pink)!important}
+.tile:nth-child(6n){border-top-color:var(--c-ochre)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--text-2)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .tile .n{font-size:26px;font-weight:650;letter-spacing:-.5px} .tile .l{color:var(--text-2);font-size:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin:0 0 14px}
+.tab{background:none;border:none;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;color:var(--text-2);font-weight:600;white-space:nowrap}
+.tab:hover{color:var(--text)} .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}
+.chip button{background:none;border:none;cursor:pointer;color:inherit;font-size:14px;line-height:1;padding:0 6px;border-radius:999px}
+.chip button:hover{background:var(--grid)}
 .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.grid2>.card{margin-bottom:16px}
 @media(max-width:860px){.grid2{grid-template-columns:1fr}}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .filters input[type=search],.filters select{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;min-width:0}
@@ -49,13 +87,23 @@ h2{font-size:15px;margin:0 0 10px}
 label.chk{display:flex;gap:6px;align-items:center;color:var(--text-2)}
 table{width:100%;border-collapse:collapse}
 th{font-weight:600;text-align:left;color:var(--text-2);font-size:12px;border-bottom:1px solid var(--border);padding:6px 8px;white-space:nowrap}
+th.s{cursor:pointer} th.s:hover{color:var(--text)}
 td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
 tr.clk{cursor:pointer} tr.clk:hover td{background:var(--bg)}
 tr.sel td{background:var(--bg)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
-.badge{display:inline-block;background:var(--new-bg);color:var(--new-ink);border-radius:4px;padding:0 6px;font-size:11px;font-weight:600;margin-right:6px}
+.badge{display:inline-block;background:#FFEB23;color:#191919;border-radius:4px;padding:0 6px;font-size:11px;font-weight:700;margin-right:6px}
+.tag{display:inline-block;border:1px solid var(--border);border-radius:4px;padding:0 6px;font-size:11px;margin:0 4px 2px 0;white-space:nowrap}
+.tag.strong{border-color:var(--c-teal);color:var(--ink-teal);font-weight:600}
+.tag.t-violet{border-color:var(--c-violet);color:var(--ink-violet)}
+.tag.t-pink{border-color:var(--c-pink);color:var(--ink-pink)}
+.tag.t-ochre{border-color:var(--c-ochre);color:var(--ink-ochre)}
+mark{background:#FFEB23;color:#191919;border-radius:2px;padding:0 2px}
+details summary{cursor:pointer;color:var(--accent-ink);font-size:12px}
+details p{margin:4px 0 0;font-size:12px;color:var(--text-2)}
 .muted{color:var(--text-2)} .small{font-size:12px}
+.selstrip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px}
 .bars{display:flex;flex-direction:column;gap:6px}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;cursor:pointer;padding:2px 0}
 .hb .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
@@ -65,17 +113,22 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-2);font-size:12px}
 svg text{fill:var(--text-2);font-size:11px}
 .bar{fill:var(--accent);cursor:pointer} .bar:hover{opacity:.8} .bar.dim{opacity:.35}
+/* map */
+.mapbox{position:relative;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg)}
+#mapsvg{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+#mapsvg.drag{cursor:grabbing}
+#mapsvg .land{fill:var(--land);stroke:var(--border);stroke-width:.4}
+#mapsvg .dot{fill:var(--accent);fill-opacity:.6;stroke:var(--surface);stroke-width:.5;cursor:pointer}
+#mapsvg .dot:hover{fill-opacity:.85}
+#mapsvg .dot.on{stroke:var(--text);stroke-width:1.5;fill-opacity:.85}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.zoom .btn{width:32px;padding:4px 0;text-align:center;font-weight:700}
 #tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--border);
-  border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:none;z-index:10}
+  border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:none;z-index:10;max-width:280px}
 #lock{max-width:340px;margin:18vh auto;text-align:center}
 #lock input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);margin:10px 0}
 #lock .err{color:#c0392b;min-height:18px;font-size:13px}
 .hidden{display:none!important}
-.tag{display:inline-block;border:1px solid var(--border);border-radius:4px;padding:0 6px;font-size:11px;margin:0 4px 2px 0;white-space:nowrap}
-.tag.strong{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-mark{background:var(--new-bg);color:var(--new-ink);border-radius:2px;padding:0 2px}
-details summary{cursor:pointer;color:var(--accent-ink);font-size:12px}
-details p{margin:4px 0 0;font-size:12px;color:var(--text-2)}
 .note{font-size:12px;color:var(--text-2);margin-top:10px}
 </style>
 </head>
@@ -89,69 +142,135 @@ details p{margin:4px 0 0;font-size:12px;color:var(--text-2)}
 </div>
 
 <div class="wrap hidden" id="app">
+  <div class="brandbar" aria-hidden="true"></div>
   <header>
     <div><h1>Cell Science citation tracker</h1>
       <div class="sub" id="asof"></div></div>
     <button class="btn" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
   </header>
 
-  <div class="tiles" id="tiles"></div>
+  <section class="card" data-cid="summary"><h2>Summary</h2>
+    <div class="tiles" id="tiles"></div></section>
 
-  <div class="grid2">
-    <div class="card"><h2 id="chart-h">Citing papers by year</h2>
-      <div id="chart"></div>
-      <div class="note" id="chart-note">Click a bar to filter by year. The current year is partial.</div></div>
-    <div class="card"><h2>Who is citing (top institutions)</h2>
-      <div class="bars" id="insts"></div>
-      <div class="note">Based on the institutions listed on each citing paper's authors. Click one to filter.</div></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="papers" aria-selected="true">Papers</button>
+    <button class="tab" role="tab" data-tab="cells" id="tabcells" aria-selected="false">Cell lines</button>
+    <button class="tab" role="tab" data-tab="inst" aria-selected="false">Institutions</button>
+    <button class="tab" role="tab" data-tab="map" aria-selected="false">Map</button>
+  </nav>
+  <div class="chips hidden" id="chips" aria-label="Active filters"></div>
+
+  <!-- ============ PAPERS ============ -->
+  <div id="tab-papers" role="tabpanel">
+    <div class="grid2">
+      <section class="card" data-cid="chart"><h2 id="chart-h">Citing papers by year</h2>
+        <div id="chart"></div>
+        <div class="note">Click a bar to filter by year. The current year is partial.</div></section>
+      <section class="card" data-cid="topinst"><h2>Who is citing (top institutions)</h2>
+        <div class="bars" id="insts"></div>
+        <div class="note">Click one to filter. <a href="#" id="seeall">See all institutions →</a></div></section>
+    </div>
+
+    <section class="card" data-cid="pubs"><h2>Publications tracked</h2>
+      <div class="selstrip hidden" id="pubsel"><span>Showing only the selected publication. The others are hidden.</span>
+        <button class="btn" id="pubclear" type="button">Clear (show all)</button></div>
+      <div class="scroll"><table id="pubtbl"><thead><tr>
+        <th>Publication</th><th class="num">Year</th><th class="num">Citing papers</th><th class="num">Last 12 months</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="note" id="pubnote">Click a publication to see only the papers that cite it.</div></section>
+
+    <section class="card" data-cid="citing"><h2>Citing papers <span class="muted" id="count"></span></h2>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search title, author, institution, venue" aria-label="Search">
+        <select id="fpub" aria-label="Publication"></select>
+        <select id="fyear" aria-label="Year"></select>
+        <select id="ftype" aria-label="Type"></select>
+        <select id="finst" aria-label="Institution"></select>
+        <label class="chk"><input type="checkbox" id="fnew"> New since last update</label>
+        <button class="btn" id="reset" type="button">Reset</button>
+        <button class="btn" id="csv" type="button">Download CSV</button>
+      </div>
+      <div class="scroll"><table id="ctbl"><thead><tr>
+        <th>Date</th><th>Title</th><th>Authors (first / last)</th><th>Institutions</th><th>Venue</th><th>Cites</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p><button class="btn hidden" id="more" type="button">Show more</button></p>
+      <div class="note">Source: OpenAlex. Counts can run a few percent below OpenAlex's headline numbers and some very recent papers appear with a delay.
+        Preprints, reviews and theses are included; use the Type filter to narrow.</div></section>
   </div>
 
-  <div class="card"><h2>Publications tracked</h2>
-    <div class="scroll"><table id="pubtbl"><thead><tr>
-      <th>Publication</th><th class="num">Year</th><th class="num">Citing papers</th><th class="num">Last 12 months</th>
-    </tr></thead><tbody></tbody></table></div>
-    <div class="note">Click a publication to see only the papers that cite it.</div></div>
-
-  <div class="card hidden" id="cl-card"><h2>Cell line use <span class="muted" id="cl-count"></span></h2>
-    <p class="note" style="margin:-4px 0 12px">Papers whose full text names an Allen Cell Collection line (AICS-xxxx) or the collection itself. Only open-access full text can be searched, so this undercounts real use.</p>
-    <div class="scroll"><table id="cltbl"><thead><tr>
-      <th>Line</th><th>Tagged protein (gene)</th><th>Structure</th><th class="num">Papers</th><th class="num">In methods</th>
-    </tr></thead><tbody></tbody></table></div>
-    <div class="note">Click a line to see the papers that name it.</div>
-    <div class="filters" style="margin-top:14px">
-      <input type="search" id="mq" placeholder="Search title, author, journal" aria-label="Search cell line papers">
-      <select id="mline" aria-label="Cell line"></select>
-      <select id="mrole" aria-label="Where it appears"><option value="">Any mention</option><option value="methods">Methods section only</option></select>
-      <label class="chk"><input type="checkbox" id="mext" checked> Outside Allen Institute only</label>
-      <label class="chk"><input type="checkbox" id="mnew"> New since last update</label>
-      <button class="btn" id="mreset" type="button">Reset</button>
-      <button class="btn" id="mcsv" type="button">Download CSV</button>
-    </div>
-    <div class="scroll"><table id="mtbl"><thead><tr>
-      <th>Date</th><th>Paper</th><th>Authors (first / last)</th><th>Journal</th><th>Line(s)</th><th>Where named</th>
-    </tr></thead><tbody></tbody></table></div>
-    <p><button class="btn hidden" id="mmore" type="button">Show more</button></p>
-    <div class="note">"Unverified" means the paper matched the search but its full text could not be read to confirm where the line is named.
-      "Also cites us" marks papers that also cite one of the tracked publications.</div>
+  <!-- ============ CELL LINES ============ -->
+  <div id="tab-cells" role="tabpanel" class="hidden">
+    <section class="card" data-cid="lines"><h2>Which lines are being used</h2>
+      <p class="note" style="margin:0 0 12px">Papers whose full text names an Allen Cell Collection line (AICS-xxxx) or the collection itself. Only open-access full text can be searched, so this undercounts real use.</p>
+      <div class="scroll"><table id="cltbl"><thead><tr>
+        <th>Line</th><th>Tagged protein (gene)</th><th>Structure</th><th class="num">Papers</th><th class="num">In methods</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="note">Click a line to see the papers that name it.</div></section>
+    <section class="card" data-cid="mentions"><h2>Papers naming our cell lines <span class="muted" id="cl-count"></span></h2>
+      <div class="filters">
+        <input type="search" id="mq" placeholder="Search title, author, journal" aria-label="Search cell line papers">
+        <select id="mline" aria-label="Cell line"></select>
+        <select id="mrole" aria-label="Where it appears"><option value="">Any mention</option><option value="methods">Methods section only</option></select>
+        <label class="chk"><input type="checkbox" id="mext" checked> Outside Allen Institute only</label>
+        <label class="chk"><input type="checkbox" id="mnew"> New since last update</label>
+        <button class="btn" id="mreset" type="button">Reset</button>
+        <button class="btn" id="mcsv" type="button">Download CSV</button>
+      </div>
+      <div class="scroll"><table id="mtbl"><thead><tr>
+        <th>Date</th><th>Paper</th><th>Authors (first / last)</th><th>Journal</th><th>Line(s)</th><th>Where named</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p><button class="btn hidden" id="mmore" type="button">Show more</button></p>
+      <div class="note">"Unverified" means the paper matched the search but its full text could not be read to confirm where the line is named.
+        "Also cites us" marks papers that also cite one of the tracked publications.</div></section>
   </div>
 
-  <div class="card"><h2>Citing papers <span class="muted" id="count"></span></h2>
-    <div class="filters">
-      <input type="search" id="q" placeholder="Search title, author, institution, venue" aria-label="Search">
-      <select id="fpub" aria-label="Publication"></select>
-      <select id="fyear" aria-label="Year"></select>
-      <select id="ftype" aria-label="Type"></select>
-      <select id="finst" aria-label="Institution"></select>
-      <label class="chk"><input type="checkbox" id="fnew"> New since last update</label>
-      <button class="btn" id="reset" type="button">Reset</button>
-      <button class="btn" id="csv" type="button">Download CSV</button>
+  <!-- ============ INSTITUTIONS ============ -->
+  <div id="tab-inst" role="tabpanel" class="hidden">
+    <div class="grid2">
+      <section class="card" data-cid="countries"><h2>Countries citing us</h2>
+        <div class="bars" id="countries"></div>
+        <div class="note">Papers per country (a paper counts once per country). Click one to filter the table below.</div></section>
+      <section class="card" data-cid="insttypes"><h2>What kind of institutions</h2>
+        <div class="bars" id="types"></div>
+        <div class="note">Papers by institution type, as classified by OpenAlex.</div></section>
     </div>
-    <div class="scroll"><table id="ctbl"><thead><tr>
-      <th>Date</th><th>Title</th><th>Authors (first / last)</th><th>Institutions</th><th>Venue</th><th>Cites</th>
-    </tr></thead><tbody></tbody></table></div>
-    <p><button class="btn hidden" id="more" type="button">Show more</button></p>
-    <div class="note">Source: OpenAlex. Counts can run a few percent below OpenAlex's headline numbers and some very recent papers appear with a delay.
-      Preprints, reviews and theses are included; use the Type filter to narrow.</div>
+    <section class="card" data-cid="install"><h2>All citing institutions <span class="muted" id="icount"></span></h2>
+      <div class="filters">
+        <input type="search" id="iq" placeholder="Search institutions" aria-label="Search institutions">
+        <select id="icountry" aria-label="Country"></select>
+        <select id="itype" aria-label="Type"></select>
+        <button class="btn" id="ireset" type="button">Reset</button>
+        <button class="btn" id="icsv" type="button">Download CSV</button>
+      </div>
+      <div class="scroll"><table id="itbl"><thead><tr>
+        <th class="s" data-s="name">Institution</th><th class="s" data-s="country">Country</th><th class="s" data-s="type">Type</th>
+        <th class="s num" data-s="n">Citing papers</th><th class="s num" data-s="pubs">Our publications cited</th><th class="s num" data-s="last">Latest</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p><button class="btn hidden" id="imore" type="button">Show more</button></p>
+      <div class="note">Respects the filters above (publication, year, type). Click an institution to see the papers it wrote. Click a column to sort.</div></section>
+  </div>
+
+  <!-- ============ MAP ============ -->
+  <div id="tab-map" role="tabpanel" class="hidden">
+    <section class="card" data-cid="map"><h2>Where we are cited <span class="muted" id="mapcount"></span></h2>
+      <div class="filters">
+        <select id="mpub" aria-label="Publication"></select>
+        <select id="myear" aria-label="Year"></select>
+        <button class="btn" id="mapreset" type="button">Reset filters</button>
+      </div>
+      <div class="mapbox"><div id="mapwrap"></div>
+        <div class="zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in">+</button>
+          <button class="btn" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+          <button class="btn" id="zreset" type="button" aria-label="Reset view">&#8962;</button></div></div>
+      <div class="legend" id="maplegend"></div>
+      <div class="note">Each circle is a city; its area shows the number of citing papers, and its color the most common institution type there. Hover for details, click to list the institutions there. Drag to pan, use + and &minus; to zoom.
+        Locations come from OpenAlex and are city-level. Prefer a table? See the Institutions tab.</div>
+    </section>
+    <div class="grid2">
+      <section class="card" data-cid="maploc"><h2>Top locations</h2><div class="bars" id="toploc"></div></section>
+      <section class="card" data-cid="mapinfo"><h2 id="mapinfo-h">Institutions at a location</h2>
+        <div id="mapinfo"><p class="muted">Click a circle or a location to see the institutions there.</p></div></section>
+    </div>
   </div>
 </div>
 <div id="tip" role="tooltip"></div>
@@ -174,7 +293,7 @@ async function decrypt(pw){
 }
 async function tryUnlock(pw){
   try{ const d = await decrypt(pw); store.set("ct_pw", pw); start(d); return true; }
-  catch(e){ return false; }
+  catch(e){ if(window.console) console.warn("unlock failed:", e && e.message); return false; }
 }
 $("#lockform").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -192,31 +311,51 @@ $("#theme").addEventListener("click", () => {
 
 function start(D){
   $("#lock").classList.add("hidden"); $("#app").classList.remove("hidden");
-  const pubs = D.pubs, C = D.citing;
+  const pubs = D.pubs, C = D.citing, I = D.insts || {}, hasMentions = !!(D.mentions && D.mentions.length);
   const pubById = Object.fromEntries(pubs.map(p => [p.id, p]));
   const shortT = t => t.length > 60 ? t.slice(0, 58) + "…" : t;
+  const iname = id => (I[id] && I[id][0]) || id;
+  const icc = id => (I[id] && I[id][1]) || "";
+  const ity = id => (I[id] && I[id][2]) || "";
+  let dn = null; try{ dn = new Intl.DisplayNames(["en"], {type:"region"}); }catch(e){}
+  const cname = cc => { if(!cc) return "Unknown"; try{ return (dn && dn.of(cc)) || cc; }catch(e){ return cc; } };
   const today = new Date(D.generated + "T00:00:00Z");
   const dayMs = 86400000, ago = d => (today - new Date(d + "T00:00:00Z")) / dayMs;
   const newCut = new Date(today - 30 * dayMs).toISOString().slice(0, 10);
   const isNew = c => c.fs > D.baseline && c.fs >= newCut;
   const anyNew = C.some(isNew);
+  const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
   $("#asof").textContent = `Updated ${D.generated} · ${pubs.length} publications tracked · source OpenAlex`;
 
-  // ---- tiles
+  // ---------- summary tiles
   const recent90 = C.filter(c => c.d && ago(c.d) <= 90).length;
-  const instSet = new Set(C.flatMap(c => c.in));
+  const usedInst = new Set(C.flatMap(c => c.in)), usedCc = new Set([...usedInst].map(icc).filter(Boolean));
   const tiles = [
     [fmt(C.length), "citing papers (unique)"],
     [fmt(recent90), "published in the last 90 days"],
-    [fmt(instSet.size), "institutions represented"],
-    ...(D.mentions && D.mentions.length ? [[fmt(D.mentions.filter(m => !m.al).length), "papers naming our cell lines (outside Allen)"]] : []),
+    [fmt(usedInst.size), "institutions"],
+    [fmt(usedCc.size), "countries"],
+    ...(hasMentions ? [[fmt(D.mentions.filter(m => !m.al).length), "papers naming our cell lines (outside Allen)"]] : []),
     [anyNew ? fmt(C.filter(isNew).length) : "–", anyNew ? "new in the last 30 days" : "new papers appear after the next refresh"],
   ];
   $("#tiles").innerHTML = tiles.map(t => `<div class="tile"><div class="n">${t[0]}</div><div class="l">${esc(t[1])}</div></div>`).join("");
 
-  // ---- state & filtering
+  // ---------- collapsible cards (state kept for the browser tab)
+  document.querySelectorAll(".card[data-cid]").forEach(card => {
+    const h = card.querySelector(":scope > h2"); if(!h) return;
+    h.classList.add("ch"); h.tabIndex = 0; h.setAttribute("role", "button");
+    const key = "ct_c_" + card.dataset.cid;
+    if(store.get(key) === "1") card.classList.add("collapsed");
+    const sync = () => h.setAttribute("aria-expanded", String(!card.classList.contains("collapsed")));
+    const tog = () => { card.classList.toggle("collapsed"); store.set(key, card.classList.contains("collapsed") ? "1" : "0"); sync(); };
+    h.addEventListener("click", tog);
+    h.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } });
+    sync();
+  });
+
+  // ---------- shared filters
   const F = { q:"", pub:"", year:"", type:"", inst:"", newOnly:false };
-  const hay = c => (c._h || (c._h = (c.t + " " + c.fa + " " + c.la + " " + c.in.join(" ") + " " + c.v).toLowerCase()));
+  const hay = c => (c._h || (c._h = (c.t + " " + c.fa + " " + c.la + " " + c.in.map(iname).join(" ") + " " + c.v).toLowerCase()));
   function match(c, skip){
     if(F.q && !hay(c).includes(F.q.toLowerCase())) return false;
     if(F.pub && !c.p.includes(F.pub)) return false;
@@ -227,29 +366,68 @@ function start(D){
     return true;
   }
   const filtered = skip => C.filter(c => match(c, skip));
+  const withoutInst = fn => { const keep = F.inst; F.inst = ""; try{ return fn(); } finally { F.inst = keep; } };
 
-  // ---- filter controls
-  const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
-  $("#fpub").innerHTML = opt("", "All publications") + pubs.map(p => opt(p.id, shortT(p.title))).join("");
+  const pubOpts = opt("", "All publications") + pubs.map(p => opt(p.id, shortT(p.title))).join("");
   const years = [...new Set(C.map(c => c.y).filter(Boolean))].sort().reverse();
-  $("#fyear").innerHTML = opt("", "All years") + years.map(y => opt(y, y)).join("");
+  const yearOpts = opt("", "All years") + years.map(y => opt(y, y)).join("");
   const types = [...new Set(C.map(c => c.ty).filter(Boolean))].sort();
-  $("#ftype").innerHTML = opt("", "All types") + types.map(t => opt(t, t)).join("");
   const instCount = {}; C.forEach(c => c.in.forEach(i => instCount[i] = (instCount[i] || 0) + 1));
-  const instList = Object.keys(instCount).sort((a, b) => instCount[b] - instCount[a]).slice(0, 300);
-  $("#finst").innerHTML = opt("", "All institutions") + instList.map(i => opt(i, i)).join("");
-  const bind = (id, key, ev = "change") => $(id).addEventListener(ev, e => { F[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value; shown = 50; render(); });
-  bind("#q", "q", "input"); bind("#fpub", "pub"); bind("#fyear", "year"); bind("#ftype", "type"); bind("#finst", "inst"); bind("#fnew", "newOnly");
-  $("#reset").addEventListener("click", () => { Object.assign(F, {q:"", pub:"", year:"", type:"", inst:"", newOnly:false}); syncControls(); shown = 50; render(); });
-  function syncControls(){ $("#q").value = F.q; $("#fpub").value = F.pub; $("#fyear").value = F.year; $("#ftype").value = F.type; $("#finst").value = F.inst; $("#fnew").checked = F.newOnly; }
+  const instTop = Object.keys(instCount).sort((a, b) => instCount[b] - instCount[a]).slice(0, 300);
+  $("#fpub").innerHTML = pubOpts; $("#mpub").innerHTML = pubOpts;
+  $("#fyear").innerHTML = yearOpts; $("#myear").innerHTML = yearOpts;
+  $("#ftype").innerHTML = opt("", "All types") + types.map(t => opt(t, t)).join("");
+  $("#finst").innerHTML = opt("", "All institutions") + instTop.map(i => opt(i, iname(i))).join("");
+  function syncControls(){
+    $("#q").value = F.q; $("#fpub").value = F.pub; $("#mpub").value = F.pub; $("#fyear").value = F.year; $("#myear").value = F.year;
+    $("#ftype").value = F.type; $("#fnew").checked = F.newOnly;
+    if(F.inst && !$("#finst").querySelector(`option[value="${CSS.escape(F.inst)}"]`)) $("#finst").insertAdjacentHTML("beforeend", opt(F.inst, iname(F.inst)));
+    $("#finst").value = F.inst;
+  }
+  const setF = (k, v) => { F[k] = v; shown = 50; syncControls(); renderAll(); };
+  const bindF = (id, key, ev = "change") => $(id).addEventListener(ev, e => setF(key, e.target.type === "checkbox" ? e.target.checked : e.target.value));
+  bindF("#q", "q", "input"); bindF("#fpub", "pub"); bindF("#fyear", "year"); bindF("#ftype", "type"); bindF("#finst", "inst"); bindF("#fnew", "newOnly");
+  bindF("#mpub", "pub"); bindF("#myear", "year");
+  const clearAll = () => { Object.assign(F, {q:"", pub:"", year:"", type:"", inst:"", newOnly:false}); shown = 50; syncControls(); renderAll(); };
+  $("#reset").addEventListener("click", clearAll); $("#mapreset").addEventListener("click", clearAll);
 
-  // ---- tooltip
+  // ---------- active-filter chips
+  function chips(){
+    const items = [];
+    if(F.pub) items.push(["pub", "Publication: " + shortT(pubById[F.pub].title)]);
+    if(F.year) items.push(["year", "Year: " + F.year]);
+    if(F.type) items.push(["type", "Type: " + F.type]);
+    if(F.inst) items.push(["inst", "Institution: " + iname(F.inst)]);
+    if(F.newOnly) items.push(["newOnly", "New since last update"]);
+    if(F.q) items.push(["q", "Search: " + F.q]);
+    const box = $("#chips");
+    box.classList.toggle("hidden", !items.length || tab === "cells");
+    box.innerHTML = items.map(([k, l]) => `<span class="chip">${esc(l)}<button type="button" data-k="${k}" aria-label="Remove filter: ${esc(l)}">×</button></span>`).join("") +
+      (items.length > 1 ? '<button class="btn" type="button" data-k="*">Clear all</button>' : "");
+    box.querySelectorAll("button[data-k]").forEach(b => b.addEventListener("click", () => b.dataset.k === "*" ? clearAll() : setF(b.dataset.k, b.dataset.k === "newOnly" ? false : "")));
+  }
+
+  // ---------- tooltip
   const tip = $("#tip");
   const showTip = (e, html) => { tip.innerHTML = html; tip.style.display = "block"; const r = tip.getBoundingClientRect();
     tip.style.left = Math.min(e.clientX + 12, innerWidth - r.width - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
   const hideTip = () => tip.style.display = "none";
 
-  // ---- chart: citing papers per year (reflects every filter except year)
+  // ---------- tabs
+  let tab = "papers", shown = 50;
+  function showTab(name){
+    if(name === "cells" && !hasMentions) name = "papers";
+    tab = name; store.set("ct_tab", name);
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    ["papers", "cells", "inst", "map"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== name));
+    renderAll();
+  }
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  if(!hasMentions) $("#tabcells").classList.add("hidden");
+  $("#seeall").addEventListener("click", e => { e.preventDefault(); showTab("inst"); });
+  const toPapers = () => { showTab("papers"); $("#ctbl").scrollIntoView({behavior:"smooth", block:"start"}); };
+
+  // ================= PAPERS =================
   function chart(){
     const list = filtered("year"), cnt = {};
     list.forEach(c => { if(c.y) cnt[c.y] = (cnt[c.y] || 0) + 1; });
@@ -261,48 +439,48 @@ function start(D){
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Citing papers by year">`;
     ticks.forEach(t => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${sc(t)}" y2="${sc(t)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${sc(t) + 4}" text-anchor="end">${fmt(t)}</text>`);
     all.forEach((y, i) => {
-      const v = cnt[y] || 0, x = m.l + i * bw + bw * .18, w = bw * .64, top = sc(v), h = H - m.b - top;
+      const v = cnt[y] || 0, x = m.l + i * bw + bw * .18, w = bw * .64, top = sc(v);
       const dim = F.year && F.year !== y ? " dim" : "";
-      s += `<path class="bar${dim}" data-y="${y}" d="M${x},${H - m.b} V${top + 4} q0,-4 4,-4 h${Math.max(w - 8, 0)} q4,0 4,4 V${H - m.b} z"/>`;
+      s += `<path class="bar${dim}" d="M${x},${H - m.b} V${top + 4} q0,-4 4,-4 h${Math.max(w - 8, 0)} q4,0 4,4 V${H - m.b} z"/>`;
       s += `<rect data-y="${y}" x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer"/>`;
       s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${y}</text>`;
     });
     $("#chart").innerHTML = s + "</svg>";
     $("#chart-h").textContent = "Citing papers by year" + (F.pub ? " — " + shortT(pubById[F.pub].title) : "");
-    $("#chart").querySelectorAll("[data-y]").forEach(el => {
+    $("#chart").querySelectorAll("rect[data-y]").forEach(el => {
       const y = el.dataset.y;
       el.addEventListener("mousemove", e => showTip(e, `<b>${y}</b>: ${fmt(cnt[y] || 0)} papers`));
       el.addEventListener("mouseleave", hideTip);
-      el.addEventListener("click", () => { F.year = F.year === y ? "" : y; syncControls(); shown = 50; render(); });
+      el.addEventListener("click", () => setF("year", F.year === y ? "" : y));
     });
   }
 
-  // ---- top institutions (reflects all filters except institution)
-  function insts(){
-    const keep = F.inst; F.inst = ""; const list = filtered(); F.inst = keep;
-    const n = {}; list.forEach(c => c.in.forEach(i => n[i] = (n[i] || 0) + 1));
+  function topInsts(){
+    const n = {}; withoutInst(() => filtered()).forEach(c => c.in.forEach(i => n[i] = (n[i] || 0) + 1));
     const top = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 10), max = n[top[0]] || 1;
-    $("#insts").innerHTML = top.length ? top.map(i => `<div class="hb${F.inst === i ? " sel" : ""}" data-i="${esc(i)}" title="${esc(i)}">
-      <div><div class="name">${esc(i)}</div><div class="track"><div class="fill" style="width:${n[i] / max * 100}%"></div></div></div>
+    $("#insts").innerHTML = top.length ? top.map(i => `<div class="hb${F.inst === i ? " sel" : ""}" data-i="${esc(i)}" title="${esc(iname(i))}">
+      <div><div class="name">${esc(iname(i))}</div><div class="track"><div class="fill" style="width:${n[i] / max * 100}%"></div></div></div>
       <div class="v">${fmt(n[i])}</div></div>`).join("") : '<p class="muted">No institution data for these papers.</p>';
-    $("#insts").querySelectorAll(".hb").forEach(el => el.addEventListener("click", () => { F.inst = F.inst === el.dataset.i ? "" : el.dataset.i; syncControls(); shown = 50; render(); }));
+    $("#insts").querySelectorAll(".hb").forEach(el => el.addEventListener("click", () => setF("inst", F.inst === el.dataset.i ? "" : el.dataset.i)));
   }
 
-  // ---- publications table
   function pubTable(){
     const cnt = {}, rec = {};
     C.forEach(c => c.p.forEach(p => { cnt[p] = (cnt[p] || 0) + 1; if(c.d && ago(c.d) <= 365) rec[p] = (rec[p] || 0) + 1; }));
-    const rows = pubs.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0));
+    const all = pubs.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0));
+    const rows = F.pub ? all.filter(p => p.id === F.pub) : all;
+    $("#pubsel").classList.toggle("hidden", !F.pub);
+    $("#pubnote").textContent = F.pub ? "Press Clear to bring the full list back." : "Click a publication to see only the papers that cite it.";
     $("#pubtbl tbody").innerHTML = rows.map(p => `<tr class="clk${F.pub === p.id ? " sel" : ""}" data-p="${p.id}">
       <td>${esc(p.title)}<div class="small muted">${esc(p.venue)}${p.doi ? ` · <a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(p.doi)}</a>` : ""}</div></td>
       <td class="num">${esc(p.year)}</td><td class="num">${fmt(cnt[p.id] || 0)}</td><td class="num">${fmt(rec[p.id] || 0)}</td></tr>`).join("");
     $("#pubtbl tbody").querySelectorAll("tr").forEach(tr => tr.addEventListener("click", () => {
-      F.pub = F.pub === tr.dataset.p ? "" : tr.dataset.p; syncControls(); shown = 50; render();
-      if(F.pub) $("#ctbl").scrollIntoView({behavior:"smooth", block:"start"}); }));
+      const was = F.pub === tr.dataset.p; setF("pub", was ? "" : tr.dataset.p);
+      if(!was) $("#ctbl").scrollIntoView({behavior:"smooth", block:"start"}); }));
   }
+  $("#pubclear").addEventListener("click", () => setF("pub", ""));
 
-  // ---- citing papers table
-  let shown = 50, cur = [];
+  let cur = [];
   function list(){
     cur = filtered();
     $("#count").textContent = `· ${fmt(cur.length)} of ${fmt(C.length)}`;
@@ -311,7 +489,7 @@ function start(D){
       const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(c.t || "(untitled)")}</a>` : esc(c.t || "(untitled)");
       const more = c.n > 2 ? ` <span class="muted">(+${c.n - 2})</span>` : "";
       const au = c.fa ? esc(c.fa) + (c.la && c.la !== c.fa ? " / " + esc(c.la) : "") + more : "";
-      const inst = c.in.slice(0, 3).map(esc).join("; ") + (c.in.length > 3 ? ` <span class="muted">(+${c.in.length - 3})</span>` : "");
+      const inst = c.in.slice(0, 3).map(i => esc(iname(i))).join("; ") + (c.in.length > 3 ? ` <span class="muted">(+${c.in.length - 3})</span>` : "");
       const cites = c.p.map(p => esc(shortT(pubById[p].title))).join("<br>");
       return `<tr><td class="num">${esc(c.d)}</td><td>${isNew(c) ? '<span class="badge">NEW</span>' : ""}${title}<div class="small muted">${esc(c.ty)}</div></td>
         <td>${au}</td><td>${inst}</td><td>${esc(c.v)}</td><td class="small">${cites}</td></tr>`;
@@ -320,39 +498,150 @@ function start(D){
     $("#more").textContent = `Show more (${fmt(cur.length - shown)} left)`;
   }
   $("#more").addEventListener("click", () => { shown += 100; list(); });
-
   $("#csv").addEventListener("click", () => {
     const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
     const head = ["date", "title", "doi", "type", "venue", "first_author", "last_author", "institutions", "cites", "first_seen"];
-    const lines = [head.join(",")].concat(cur.map(c => [c.d, c.t, c.doi, c.ty, c.v, c.fa, c.la, c.in.join("; "), c.p.map(p => pubById[p].title).join(" | "), c.fs].map(q).join(",")));
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/csv"}));
-    a.download = "citing-papers.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const lines = [head.join(",")].concat(cur.map(c => [c.d, c.t, c.doi, c.ty, c.v, c.fa, c.la, c.in.map(iname).join("; "), c.p.map(p => pubById[p].title).join(" | "), c.fs].map(q).join(",")));
+    download("citing-papers.csv", lines.join("\n"));
+  });
+  function download(name, text){
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type:"text/csv"}));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ================= INSTITUTIONS =================
+  const TYPES = ["education", "company", "government", "nonprofit", "facility", "healthcare", "archive", "other"];
+  const typeColor = t => `var(--t-${TYPES.includes(t) ? t : "other"})`;
+  const typeLabel = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const H = { q:"", country:"", type:"", sort:"n", dir:-1, shown:100 };
+  const allCc = [...usedCc].sort((a, b) => cname(a).localeCompare(cname(b)));
+  const allTy = [...new Set([...usedInst].map(ity).filter(Boolean))].sort();
+  $("#icountry").innerHTML = opt("", "All countries") + allCc.map(k => opt(k, cname(k))).join("");
+  $("#itype").innerHTML = opt("", "All types") + allTy.map(t => opt(t, t)).join("");
+  const syncH = () => { $("#iq").value = H.q; $("#icountry").value = H.country; $("#itype").value = H.type; };
+  const bindH = (id, key, ev = "change") => $(id).addEventListener(ev, e => { H[key] = e.target.value; H.shown = 100; instTab(); });
+  bindH("#iq", "q", "input"); bindH("#icountry", "country"); bindH("#itype", "type");
+  $("#ireset").addEventListener("click", () => { Object.assign(H, {q:"", country:"", type:"", shown:100}); syncH(); instTab(); });
+  document.querySelectorAll("#itbl th.s").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.s; H.dir = H.sort === k ? -H.dir : (k === "name" || k === "country" || k === "type" ? 1 : -1); H.sort = k; instTab(); }));
+  $("#imore").addEventListener("click", () => { H.shown += 200; instTab(); });
+  let instRows = [];
+  function instTab(){
+    const list = withoutInst(() => filtered()), st = {}, ccN = {}, tyN = {};
+    list.forEach(c => { const sc = new Set(), stt = new Set();
+      c.in.forEach(id => {
+        const s = st[id] || (st[id] = {id, n:0, p:new Set(), last:""});
+        s.n++; c.p.forEach(p => s.p.add(p)); if(c.d > s.last) s.last = c.d;
+        const k = icc(id); if(k && !sc.has(k)){ sc.add(k); ccN[k] = (ccN[k] || 0) + 1; }
+        const t = ity(id); if(t && !stt.has(t)){ stt.add(t); tyN[t] = (tyN[t] || 0) + 1; }
+      }); });
+    const bars = (el, obj, key, label, sel, colorOf) => {
+      const top = Object.keys(obj).sort((a, b) => obj[b] - obj[a]).slice(0, 12), max = obj[top[0]] || 1;
+      $(el).innerHTML = top.length ? top.map(k => `<div class="hb${sel === k ? " sel" : ""}" data-k="${esc(k)}" title="${esc(label(k))}">
+        <div><div class="name">${esc(label(k))}</div><div class="track"><div class="fill" style="width:${obj[k] / max * 100}%${colorOf ? ";background:" + colorOf(k) : ""}"></div></div></div><div class="v">${fmt(obj[k])}</div></div>`).join("") : '<p class="muted">No data for these filters.</p>';
+      $(el).querySelectorAll(".hb").forEach(b => b.addEventListener("click", () => { H[key] = H[key] === b.dataset.k ? "" : b.dataset.k; H.shown = 100; syncH(); instTab(); }));
+    };
+    bars("#countries", ccN, "country", cname, H.country);
+    bars("#types", tyN, "type", k => k.charAt(0).toUpperCase() + k.slice(1), H.type, typeColor);
+    const q = H.q.toLowerCase();
+    instRows = Object.values(st).filter(s => (!H.country || icc(s.id) === H.country) && (!H.type || ity(s.id) === H.type) && (!q || iname(s.id).toLowerCase().includes(q)));
+    const key = { name:s => iname(s.id).toLowerCase(), country:s => cname(icc(s.id)).toLowerCase(), type:s => ity(s.id), n:s => s.n, pubs:s => s.p.size, last:s => s.last }[H.sort];
+    instRows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * H.dir || b.n - a.n; });
+    $("#icount").textContent = `· ${fmt(instRows.length)} institutions`;
+    $("#itbl tbody").innerHTML = instRows.slice(0, H.shown).map(s => `<tr class="clk" data-i="${esc(s.id)}"><td>${esc(iname(s.id))}</td><td>${esc(cname(icc(s.id)))}</td>
+      <td>${ity(s.id) ? `<span class="tag" style="border-color:${typeColor(ity(s.id))}">${esc(ity(s.id))}</span>` : ""}</td><td class="num">${fmt(s.n)}</td><td class="num">${fmt(s.p.size)}</td><td class="num">${esc(s.last)}</td></tr>`).join("") ||
+      '<tr><td colspan="6" class="muted">No institutions match.</td></tr>';
+    $("#itbl tbody").querySelectorAll("tr[data-i]").forEach(tr => tr.addEventListener("click", () => { setF("inst", tr.dataset.i); toPapers(); }));
+    $("#imore").classList.toggle("hidden", instRows.length <= H.shown);
+    $("#imore").textContent = `Show more (${fmt(instRows.length - H.shown)} left)`;
+  }
+  $("#icsv").addEventListener("click", () => {
+    const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    download("citing-institutions.csv", ["institution,country,type,citing_papers,our_publications_cited,latest"].concat(
+      instRows.map(s => [iname(s.id), cname(icc(s.id)), ity(s.id), s.n, s.p.size, s.last].map(q).join(","))).join("\n"));
   });
 
+  // ================= MAP =================
+  const MAP0 = {x:0, y:18, w:1000, h:395};
+  let view = {...MAP0}, locs = [], selKey = "", dragged = false;
+  const px = L => (L.lon + 180) * 1000 / 360, py = L => (90 - L.lat) * 1000 / 360;
+  function drawMap(){
+    const max = locs.length ? locs[0].papers.size : 1, z = MAP0.w / view.w;
+    const dots = locs.slice().reverse().map(L => `<circle class="dot${selKey === L.k ? " on" : ""}" data-k="${esc(L.k)}" style="fill:${typeColor(L.top)}" cx="${px(L).toFixed(1)}" cy="${py(L).toFixed(1)}" r="${((2 + 10 * Math.sqrt(L.papers.size / max)) / Math.sqrt(z)).toFixed(2)}"/>`).join("");
+    $("#mapwrap").innerHTML = `<svg id="mapsvg" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" role="img" aria-label="Map of institutions citing our publications"><path class="land" d="${esc(D.world || "")}"/>${dots}</svg>`;
+    const svg = $("#mapsvg");
+    svg.querySelectorAll(".dot").forEach(c => {
+      const L = locs.find(l => l.k === c.dataset.k);
+      c.addEventListener("mousemove", e => { const top = Object.entries(L.inst).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        showTip(e, `<b>${esc(L.city || "Unknown city")}${L.cc ? ", " + esc(cname(L.cc)) : ""}</b><br>${fmt(L.papers.size)} citing papers · ${fmt(Object.keys(L.inst).length)} institutions<br><span class="muted">${top.map(([id]) => esc(iname(id))).join("<br>")}</span>`); });
+      c.addEventListener("mouseleave", hideTip);
+      c.addEventListener("click", () => { if(!dragged) showLoc(L.k); });
+    });
+    let sx = 0, sy = 0, vx = 0, vy = 0, down = false;
+    svg.addEventListener("pointerdown", e => { down = true; dragged = false; sx = e.clientX; sy = e.clientY; vx = view.x; vy = view.y; svg.classList.add("drag"); });
+    window.addEventListener("pointermove", e => { if(!down) return;
+      const r = svg.getBoundingClientRect(), k = view.w / r.width, dx = e.clientX - sx, dy = e.clientY - sy;
+      if(Math.abs(dx) + Math.abs(dy) > 4) dragged = true;
+      view.x = Math.min(Math.max(vx - dx * k, 0), 1000 - view.w); view.y = Math.min(Math.max(vy - dy * k, 0), 500 - view.h);
+      svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`); });
+    window.addEventListener("pointerup", () => { down = false; svg.classList.remove("drag"); setTimeout(() => dragged = false, 0); });
+  }
+  function zoomTo(f, cx, cy){
+    const w = Math.min(1000, Math.max(1000 / 16, view.w / f)), h = w * MAP0.h / MAP0.w;
+    cx = cx == null ? view.x + view.w / 2 : cx; cy = cy == null ? view.y + view.h / 2 : cy;
+    view = {w, h, x:Math.min(Math.max(cx - w / 2, 0), 1000 - w), y:Math.min(Math.max(cy - h / 2, 0), 500 - h)};
+    drawMap();
+  }
+  $("#zin").addEventListener("click", () => zoomTo(1.6));
+  $("#zout").addEventListener("click", () => zoomTo(1 / 1.6));
+  $("#zreset").addEventListener("click", () => { view = {...MAP0}; drawMap(); });
+  function showLoc(k, focus){
+    selKey = k; const L = locs.find(l => l.k === k); if(!L) return;
+    $("#mapinfo-h").textContent = `${L.city || "Unknown city"}${L.cc ? ", " + cname(L.cc) : ""}`;
+    const rows = Object.entries(L.inst).sort((a, b) => b[1] - a[1]);
+    $("#mapinfo").innerHTML = `<p class="small muted" style="margin:0 0 8px">${fmt(L.papers.size)} citing papers · ${fmt(rows.length)} institutions. Click one to read its papers.</p>
+      <div class="bars">${rows.slice(0, 30).map(([id, n]) => `<div class="hb" data-i="${esc(id)}"><div class="name">${esc(iname(id))}</div><div class="v">${fmt(n)}</div></div>`).join("")}</div>
+      ${rows.length > 30 ? `<div class="note">…and ${rows.length - 30} more (see the Institutions tab).</div>` : ""}`;
+    $("#mapinfo").querySelectorAll(".hb").forEach(el => el.addEventListener("click", () => { setF("inst", el.dataset.i); toPapers(); }));
+    if(focus) zoomTo(Math.max(1, 4 / (MAP0.w / view.w)), px(L), py(L)); else drawMap();
+  }
+  function mapTab(){
+    const list = withoutInst(() => filtered()), loc = {}, missing = new Set();
+    list.forEach((c, idx) => c.in.forEach(id => {
+      const m = I[id]; if(!m || m[3] == null || m[4] == null){ missing.add(id); return; }
+      const k = m[3] + "," + m[4], L = loc[k] || (loc[k] = {k, lat:m[3], lon:m[4], city:m[5], cc:m[1], papers:new Set(), inst:{}, ty:{}});
+      L.papers.add(idx); L.inst[id] = (L.inst[id] || 0) + 1; const t = m[2] || "other"; L.ty[t] = (L.ty[t] || 0) + 1;
+    }));
+    locs = Object.values(loc).sort((a, b) => b.papers.size - a.papers.size);
+    locs.forEach(L => L.top = Object.keys(L.ty).sort((a, b) => L.ty[b] - L.ty[a])[0] || "other");
+    const present = TYPES.filter(t => locs.some(L => L.top === t));
+    $("#maplegend").innerHTML = present.length ? "<b>Most common institution type:</b>" + present.map(t => `<span><i style="background:${typeColor(t)}"></i>${esc(typeLabel(t))}</span>`).join("") : "";
+    $("#mapcount").textContent = `· ${fmt(locs.length)} locations, ${fmt(list.length)} citing papers` + (missing.size ? ` (${fmt(missing.size)} institutions have no location)` : "");
+    drawMap();
+    const top = locs.slice(0, 12), max = top.length ? top[0].papers.size : 1;
+    $("#toploc").innerHTML = top.length ? top.map(L => `<div class="hb${selKey === L.k ? " sel" : ""}" data-k="${esc(L.k)}"><div><div class="name">${esc(L.city || "Unknown")}${L.cc ? ", " + esc(cname(L.cc)) : ""}</div>
+      <div class="track"><div class="fill" style="width:${L.papers.size / max * 100}%"></div></div></div><div class="v">${fmt(L.papers.size)}</div></div>`).join("") : '<p class="muted">No locations for these filters.</p>';
+    $("#toploc").querySelectorAll(".hb").forEach(el => el.addEventListener("click", () => showLoc(el.dataset.k, true)));
+    if(selKey && locs.some(l => l.k === selKey)) showLoc(selKey); else { selKey = ""; $("#mapinfo-h").textContent = "Institutions at a location";
+      $("#mapinfo").innerHTML = '<p class="muted">Click a circle or a location to see the institutions there.</p>'; }
+  }
 
-  // ---- cell line mentions (optional section)
+  // ================= CELL LINES =================
   function cellLines(){
     const M = D.mentions, L = D.lines, G = {q:"", line:"", role:"", ext:true, newOnly:false};
-    $("#cl-card").classList.remove("hidden");
     const lineById = Object.fromEntries(L.map(l => [l.id, l]));
     const lname = id => id === "COLLECTION" ? "Allen Cell Collection (general)" : id + (lineById[id] && lineById[id].gene ? " · " + lineById[id].gene : "");
     const mFirst = M.reduce((a, m) => m.fs < a ? m.fs : a, "9999");
     const mNew = m => m.fs > mFirst && m.fs >= newCut;
     const roleLabel = {"methods":"Methods", "text":"Text", "acknowledgments/other":"Acknowledgments", "unverified":"Unverified"};
-    const hl = t => esc(t).replace(/(AICS[\s\-\u2010-\u2015_]*0*\d{1,4}|Allen Cell Collection)/gi, "<mark>$1</mark>");
+    const hl = t => esc(t).replace(/(AICS[\s\-‐-―_]*0*\d{1,4}|Allen Cell Collection)/gi, "<mark>$1</mark>");
     $("#mline").innerHTML = opt("", "All lines") + L.map(l => opt(l.id, lname(l.id))).join("");
     const mhay = m => m._h || (m._h = (m.t + " " + m.fa + " " + m.la + " " + m.j).toLowerCase());
-    function mmatch(m, ignoreLine){
-      if(G.ext && m.al) return false;
-      if(G.newOnly && !mNew(m)) return false;
-      if(G.q && !mhay(m).includes(G.q.toLowerCase())) return false;
-      return true;
-    }
+    const mmatch = m => !(G.ext && m.al) && !(G.newOnly && !mNew(m)) && !(G.q && !mhay(m).includes(G.q.toLowerCase()));
     const lineHits = (m, lineId) => m.l.filter(x => (!lineId || x[0] === lineId) && (!G.role || x[1] === G.role));
     let mshown = 50, mcur = [];
     function mrender(){
-      // lines table (reflects ext / search / new filters, not the line or role filter)
-      const base = M.filter(m => mmatch(m)), n = {}, nm = {};
+      const base = M.filter(mmatch), n = {}, nm = {};
       base.forEach(m => m.l.forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; if(x[1] === "methods") nm[x[0]] = (nm[x[0]] || 0) + 1; }));
       const rows = L.filter(l => n[l.id]).sort((a, b) => n[b.id] - n[a.id]);
       $("#cltbl tbody").innerHTML = rows.map(l => `<tr class="clk${G.line === l.id ? " sel" : ""}" data-l="${esc(l.id)}">
@@ -361,7 +650,6 @@ function start(D){
       $("#cltbl tbody").querySelectorAll("tr[data-l]").forEach(tr => tr.addEventListener("click", () => {
         G.line = G.line === tr.dataset.l ? "" : tr.dataset.l; $("#mline").value = G.line; mshown = 50; mrender();
         if(G.line) $("#mtbl").scrollIntoView({behavior:"smooth", block:"start"}); }));
-      // papers table
       mcur = M.filter(m => mmatch(m) && lineHits(m, G.line).length);
       $("#cl-count").textContent = `· ${fmt(mcur.length)} papers`;
       $("#mtbl tbody").innerHTML = mcur.slice(0, mshown).map(m => {
@@ -370,7 +658,7 @@ function start(D){
         const hits = lineHits(m, G.line);
         const ctx = hits.filter(x => x[3]).slice(0, 3).map(x => `<p><b>${esc(x[0] === "COLLECTION" ? "Collection" : x[0])}</b>${x[2] ? ` · ${esc(x[2])}` : ""}: ${hl(x[3])}</p>`).join("");
         const au = m.fa ? esc(m.fa) + (m.la && m.la !== m.fa ? " / " + esc(m.la) : "") + (m.n > 2 ? ` <span class="muted">(+${m.n - 2})</span>` : "") : "";
-        const flags = (mNew(m) ? '<span class="badge">NEW</span>' : "") + (m.pre ? '<span class="tag">preprint</span>' : "") + (m.al ? '<span class="tag">Allen</span>' : "") + (m.ours ? '<span class="tag">also cites us</span>' : "");
+        const flags = (mNew(m) ? '<span class="badge">NEW</span>' : "") + (m.pre ? '<span class="tag t-ochre">preprint</span>' : "") + (m.al ? '<span class="tag t-pink">Allen</span>' : "") + (m.ours ? '<span class="tag t-violet">also cites us</span>' : "");
         const where = [...new Set(hits.map(x => x[1]))].map(r => `<span class="tag${r === "methods" ? " strong" : ""}">${esc(roleLabel[r] || r)}</span>`).join("");
         return `<tr><td class="num">${esc((m.d || m.y || "").slice(0, 10))}</td><td>${title}<div class="small">${flags}</div>${ctx ? `<details><summary>Show context</summary>${ctx}</details>` : ""}</td>
           <td>${au}</td><td>${esc(m.j)}</td><td class="small">${hits.map(x => esc(x[0] === "COLLECTION" ? "Collection" : x[0])).filter((v, i, a) => a.indexOf(v) === i).join(", ")}</td><td>${where}</td></tr>`;
@@ -386,17 +674,23 @@ function start(D){
     $("#mcsv").addEventListener("click", () => {
       const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
       const head = ["date", "title", "doi", "journal", "first_author", "last_author", "lines", "where_named", "allen_affiliated", "preprint", "also_cites_us", "context"];
-      const out = [head.join(",")].concat(mcur.map(m => { const h = lineHits(m, G.line);
-        return [m.d, m.t, m.doi, m.j, m.fa, m.la, h.map(x => x[0]).join("; "), h.map(x => x[1]).join("; "), m.al ? "yes" : "no", m.pre ? "yes" : "no", m.ours ? "yes" : "no", (h[0] && h[0][3]) || ""].map(q).join(","); }));
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.join("\n")], {type:"text/csv"}));
-      a.download = "cell-line-papers.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      download("cell-line-papers.csv", [head.join(",")].concat(mcur.map(m => { const h = lineHits(m, G.line);
+        return [m.d, m.t, m.doi, m.j, m.fa, m.la, h.map(x => x[0]).join("; "), h.map(x => x[1]).join("; "), m.al ? "yes" : "no", m.pre ? "yes" : "no", m.ours ? "yes" : "no", (h[0] && h[0][3]) || ""].map(q).join(","); })).join("\n"));
     });
     mrender();
   }
+  let cellsReady = false;
 
-  function render(){ chart(); insts(); pubTable(); list(); }
-  render();
-  if(D.mentions && D.mentions.length) cellLines();
+  // ---------- render dispatcher
+  function renderAll(){
+    chips();
+    if(tab === "papers"){ chart(); topInsts(); pubTable(); list(); }
+    else if(tab === "cells"){ if(!cellsReady){ cellsReady = true; cellLines(); } }
+    else if(tab === "inst") instTab();
+    else if(tab === "map") mapTab();
+  }
+  const savedTab = store.get("ct_tab");
+  showTab(["papers", "cells", "inst", "map"].includes(savedTab) ? savedTab : "papers");
 }
 </script>
 </body>

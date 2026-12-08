@@ -34,7 +34,12 @@ for n, w in enumerate(watch, 1):
         if not d: break
         for c in d["results"]:
             auths = c.get("authorships") or []
-            insts = sorted({i.get("display_name", "") for a in auths for i in a.get("institutions", []) if i.get("display_name")})
+            seen = {}
+            for a in auths:
+                for i in a.get("institutions", []):
+                    if i.get("id") and i.get("display_name"):
+                        seen[i["id"].rsplit("/", 1)[-1]] = i["display_name"]
+            ordered = sorted(seen.items(), key=lambda kv: kv[1])[:60]   # cap huge consortium papers
             loc = (c.get("primary_location") or {}).get("source") or {}
             key = (w["oa_id"], c["id"])
             rows.append({
@@ -45,7 +50,8 @@ for n, w in enumerate(watch, 1):
                 "venue": loc.get("display_name") or "",
                 "first_author": auths[0]["author"]["display_name"] if auths else "",
                 "last_author": auths[-1]["author"]["display_name"] if auths else "",
-                "n_authors": len(auths), "institutions": "; ".join(insts[:6]),
+                "n_authors": len(auths), "institutions": "; ".join(n for _, n in ordered),
+                "inst_ids": ";".join(i for i, _ in ordered),
                 "first_seen": prev.get(key, today),
             })
             got += 1

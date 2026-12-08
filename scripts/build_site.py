@@ -1,5 +1,5 @@
 """Build the encrypted dashboard page.
-Usage: SITE_PASSWORD=... python3 -I build_site.py watchlist.csv citations.csv template.html out.html [mentions.csv cell_lines.csv]
+Usage: SITE_PASSWORD=... python3 -I build_site.py watchlist.csv citations.csv template.html out.html [mentions.csv cell_lines.csv institutions.csv world.path.txt]
 The data is encrypted in the output (AES-256-GCM, key from PBKDF2-SHA256), so the page and the
 site files are unreadable without the password. The password is never written to disk.
 """
@@ -31,12 +31,28 @@ for r in csv.DictReader(open(cit_p, encoding="utf-8")):
         c = citing[r["citing_oa_id"]] = {
             "t": clean(r["citing_title"]), "doi": r["citing_doi"], "d": r["citing_date"], "y": r["citing_year"],
             "ty": r["citing_type"], "v": r["venue"], "fa": r["first_author"], "la": r["last_author"],
-            "n": r["n_authors"], "in": [i for i in r["institutions"].split("; ") if i],
+            "n": r["n_authors"], "in": [i for i in r.get("inst_ids", "").split(";") if i],
             "fs": r["first_seen"], "p": []}
     c["p"].append(pid)
     c["fs"] = min(c["fs"], r["first_seen"])
 
 rows = sorted(citing.values(), key=lambda c: c["d"], reverse=True)
+
+# ---- institutions (name, country, type, lat, lon, city) for every institution that cites us
+fallback = {}
+for r in csv.DictReader(open(cit_p, encoding="utf-8")):
+    for i, n in zip(r.get("inst_ids", "").split(";"), r["institutions"].split("; ")):
+        if i:
+            fallback.setdefault(i, n)
+used = {i for c in rows for i in c["in"]}
+insts = {i: [fallback.get(i, i), "", "", None, None, ""] for i in used}
+if len(sys.argv) > 7 and os.path.exists(sys.argv[7]):
+    for r in csv.DictReader(open(sys.argv[7], encoding="utf-8")):
+        if r["id"] in used:
+            insts[r["id"]] = [r["name"] or fallback.get(r["id"], r["id"]), r["country"], r["type"],
+                              round(float(r["lat"]), 2) if r["lat"] != "" else None,
+                              round(float(r["lon"]), 2) if r["lon"] != "" else None, r["city"]]
+world = open(sys.argv[8], encoding="utf-8").read().strip() if len(sys.argv) > 8 and os.path.exists(sys.argv[8]) else ""
 
 # ---- optional: cell line mentions (one entry per paper, with a note per line)
 lines_out, mentions_out = [], []
@@ -64,6 +80,7 @@ payload = {
     "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
     "baseline": first_seen[0] if first_seen else "",   # the first-ever pull: nothing counts as "new" then
     "pubs": pubs, "citing": rows, "lines": lines_out, "mentions": mentions_out,
+    "insts": insts, "world": world,
 }
 data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
