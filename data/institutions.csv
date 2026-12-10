@@ -267,6 +267,7 @@ I1299303238,National Institutes of Health,US,government,38.98067,-77.10026,Bethe
 I1299528221,Engineering and Physical Sciences Research Council,GB,government,51.55797,-1.78116,Swindon
 I129975664,Albert Einstein College of Medicine,US,education,40.84985,-73.86641,Bronx
 I1301076528,City Of Hope National Medical Center,US,healthcare,34.13945,-117.97729,Duarte
+I1301968116,MEF University,TR,education,41.01384,28.94966,Istanbul
 I1302113299,Babraham Institute,GB,facility,52.2,0.11667,Cambridge
 I130217899,Åbo Akademi University,FI,education,60.451480865478516,22.26869010925293,Turku
 I1302207122,Carl Zeiss (Germany),DE,company,48.783790588378906,10.10519027709961,Oberkochen
@@ -301,6 +302,7 @@ I1311060795,U.S. National Science Foundation,US,government,38.80484,-77.04692,Al
 I1311191458,La Jolla Institute for Immunology,US,nonprofit,32.71571,-117.16472,San Diego
 I1311206647,American Association For The Advancement of Science,US,nonprofit,38.90025329589844,-77.02789306640625,Washington
 I131155284,Alagappa University,IN,education,10.06615,78.76784,Karaikudi
+I1311688040,Amazon (United States),US,company,47.60621,-122.33207,Seattle
 I131221577,Bucknell University,US,education,40.96453094482422,-76.88440704345703,Lewisburg
 I1312222531,Agricultural Research Service,US,government,38.895111083984375,-77.03636932373047,Washington
 I131249849,Oregon State University,US,education,44.56457,-123.26204,Corvallis
@@ -334,7 +336,9 @@ I1321296531,National Institute of Standards and Technology,US,government,39.1434
 I1321430492,Gladstone Institutes,US,nonprofit,37.77493,-122.41942,San Francisco
 I1321649718,Royal Children's Hospital,AU,healthcare,-37.814,144.96332,Melbourne
 I1322124587,Booz Allen Hamilton (United States),US,company,38.91872024536133,-77.23108673095703,Tysons Corner
+I132257509,Izmir University,TR,education,38.33935546875,27.024309158325195,Izmir
 I1322597698,Royal Netherlands Academy of Arts and Sciences,NL,government,52.37403,4.88969,Amsterdam
+I1322918889,United States Department of Veterans Affairs,US,government,38.89511,-77.03637,Washington
 I1323236076,Sage Bionetworks,US,nonprofit,47.60621,-122.33207,Seattle
 I1323276237,Florida A&M University - Florida State University College of Engineering,US,education,30.420364379882812,-84.31790924072266,Tallahassee
 I1323843004,Sunnybrook Health Science Centre,CA,healthcare,43.70643,-79.39864,Toronto
@@ -1266,6 +1270,7 @@ I2802500869,Biomedical Primate Research Centre,NL,nonprofit,52.02934646606445,4.
 I2802505932,China Aerodynamics Research and Development Center,CN,facility,31.46784019470215,104.68167877197266,Mianyang
 I2802519937,Institut de Recherche en Informatique et Systèmes Aléatoires,FR,facility,48.11109,-1.67431,Rennes
 I2802526638,Ninewells Hospital,GB,healthcare,56.463897705078125,-3.037874937057495,Dundee
+I2802529618,Istanbul Topkapi University,TR,education,41.01383972167969,28.94965934753418,Istanbul
 I2802534033,Tianjin Medical University General Hospital,CN,healthcare,39.117496490478516,117.18585205078125,Tianjin
 I2802541053,Academy of Military Medical Sciences,CN,facility,39.9075,116.39723,Beijing
 I2802542264,University Hospital of Basel,CH,healthcare,47.55839,7.57327,Basel
@@ -1355,6 +1360,7 @@ I3019103622,Temple Street Children's University Hospital,IE,healthcare,53.33306,
 I3019204325,Centre Hospitalier Universitaire de Nantes,FR,healthcare,47.21725,-1.55336,Nantes
 I3019246885,Centre Hospitalier Universitaire Henri-Mondor,FR,healthcare,48.79266,2.46569,Créteil
 I3019308854,Moffitt Cancer Center,US,healthcare,27.94752,-82.45843,Tampa
+I3019448017,Centre Hospitalier Universitaire de Toulouse,FR,healthcare,43.60426,1.44367,Toulouse
 I3019848993,Mines Saint-Étienne,FR,education,45.43389,4.39,Saint-Etienne
 I3020098449,CEA Grenoble,FR,government,45.17869,5.71479,Grenoble
 I3020100970,Chang Gung Memorial Hospital,TW,healthcare,25.05306,121.52639,Taipei
@@ -1393,6 +1399,7 @@ I31944674,Universidad de Costa Rica,CR,education,9.93388,-84.08489,San José
 I32003884,British Heart Foundation,GB,nonprofit,51.50853,-0.12574,London
 I32021983,Christian-Albrechts-Universität zu Kiel,DE,education,54.32133,10.13489,Kiel
 I32062511,Heriot-Watt University,GB,education,55.95206,-3.19648,Edinburgh
+I322491407,Acıbadem University,TR,education,41.01384,28.94966,Istanbul
 I32389192,University of Alabama at Birmingham,US,education,33.52066,-86.80249,Birmingham
 I32399674,Shenyang Normal University,CN,education,41.79222,123.43278,Shenyang
 I32597200,Ghent University,BE,education,51.05,3.71667,Ghent
@@ -1642,6 +1649,7 @@ I4210095449,MUSC Hollings Cancer Center,US,healthcare,32.77656936645508,-79.9309
 I4210095453,East Tallinn Central Hospital,EE,healthcare,59.42817687988281,24.75745391845703,Tallinn
 I4210095477,Centre Hospitalier Universitaire de Tours,FR,healthcare,47.39484,0.70398,Tours
 I4210095519,Millennium Institute of Astrophysics,CL,nonprofit,-33.45694,-70.64827,Santiago
+I4210095527,Zhejiang Provincial Hospital of TCM,CN,healthcare,30.284812927246094,120.13475799560547,Hangzhou
 I4210095529,GlaxoSmithKline (Belgium),BE,company,50.71717,4.60138,Wavre
 I4210095597,King Abdullah International Medical Research Center,SA,facility,24.68773,46.72185,Riyadh
 I4210095624,Alibaba Group (United States),US,company,37.55870819091797,-122.3250732421875,San Mateo
@@ -1742,6 +1750,7 @@ I4210100979,Arima Genomics (United States),US,company,32.888038635253906,-117.18
 I4210101041,Minerva Foundation,FI,nonprofit,60.17333984375,24.941003799438477,Helsinki
 I4210101048,Leibniz Institute of Environmental Medicine,DE,nonprofit,51.22172,6.77616,Düsseldorf
 I4210101141,Luxembourg Institute of Health,LU,nonprofit,49.62056,6.07333,Strassen
+I4210101231,Institut de Biologie systémique et synthétique,FR,facility,48.633888244628906,2.4441699981689453,Évry-Courcouronnes
 I4210101486,Onze Lieve Vrouwziekenhuis Hospital,BE,healthcare,50.943885803222656,4.055221080780029,Aalst
 I4210101535,Laboratoire Procédés et Ingénierie en Mécanique et Matériaux,FR,facility,48.85341,2.3488,Paris
 I4210101608,Istituto Officina dei Materiali,IT,facility,45.65843963623047,13.827568054199219,Trieste
@@ -1762,6 +1771,7 @@ I4210102673,Shanxi Provincial Cancer Hospital,CN,healthcare,40.937889099121094,1
 I4210102767,DWI – Leibniz Institute for Interactive Materials,DE,facility,50.777442932128906,6.050210952758789,Aachen
 I4210102801,Max Planck Institute for Heart and Lung Research,DE,facility,50.36463,8.73859,Bad Nauheim
 I4210102844,Medipan (Germany),DE,company,52.3115348815918,13.439780235290527,Blankenfelde-Mahlow
+I4210102879,Applied Materials (Singapore),SG,company,1.3536629676818848,103.96520233154297,Singapore
 I4210102893,Instituto de Biomedicina y Biotecnología de Cantabria,ES,facility,43.4647216796875,-3.8044400215148926,Santander
 I4210102928,Hôpital Saint-Antoine,FR,healthcare,48.85341,2.3488,Paris
 I4210103004,Institute of Biochemistry,HU,facility,46.25299835205078,20.148239135742188,Szeged
@@ -2260,6 +2270,7 @@ I4210130600,Children's Hospital of Pittsburgh,US,healthcare,40.44062,-79.99589,P
 I4210130649,Frederick National Laboratory for Cancer Research,US,facility,39.414268493652344,-77.41053771972656,Frederick
 I4210130674,PVA TePla (Germany),DE,company,48.8800163269043,10.188703536987305,Westhausen
 I4210130692,Affiliated Hospital of Youjiang Medical University for Nationalities,CN,healthcare,23.892667770385742,106.61264038085938,Baise City
+I4210130726,Laboratoire de Photophysique et Photochimie Supramoléculaires et Macromoléculaires,FR,facility,48.79632,2.33661,Cachan
 I4210130816,Evotec (Germany),DE,company,53.67729187011719,9.996489524841309,Hamburg
 I4210130836,DNAnexus (United States),US,company,37.38605,-122.08385,Mountain View
 I4210130843,Sinai Health System,CA,healthcare,43.70643,-79.39864,Toronto
@@ -2278,6 +2289,7 @@ I4210131658,Biognosys (Switzerland),CH,company,47.38990020751953,8.5164871215820
 I4210131661,Max Planck Institute for Biophysical Chemistry,DE,facility,51.53443145751953,9.932279586791992,Göttingen
 I4210131957,Laboratoire des Composites Thermo Structuraux,FR,facility,44.80565,-0.6324,Pessac
 I4210131975,Herford Hospital,DE,healthcare,52.1264762878418,8.699947357177734,Herford
+I4210131997,Dalian Neusoft University of Information,CN,education,38.9122200012207,121.60221862792969,Dalian
 I4210132036,Universidad Simón Bolívar,CO,education,10.96854,-74.78132,Barranquilla
 I4210132191,Institute for Technical Physics and Materials Science,HU,facility,47.49835,19.04045,Budapest
 I4210132193,National Center For Child Health and Development,JP,government,35.6895,139.69171,Tokyo
@@ -2438,6 +2450,7 @@ I4210141367,Sartorius (United Kingdom),GB,company,51.341434478759766,-0.26503899
 I4210141458,Cancer Hospital of Chinese Academy of Medical Sciences,CN,healthcare,39.907501220703125,116.39723205566406,Beijing
 I4210141639,Max Planck Institute for Plant Breeding Research,DE,facility,50.95706558227539,6.859202861785889,Cologne
 I4210141674,Cedars-Sinai Smidt Heart Institute,US,healthcare,34.07451629638672,-118.38099670410156,Los Angeles
+I4210141683,China Academy of Chinese Medical Sciences,CN,education,39.9075,116.39723,Beijing
 I4210141706,athenahealth,US,healthcare,42.37092971801758,-71.18283081054688,Watertown
 I4210141715,Keio University Shonan Fujisawa,JP,education,35.34926,139.47666,Fujisawa
 I4210141844,Australian e-Health Research Centre,AU,facility,-27.469646453857422,153.02809143066406,Brisbane
@@ -2540,6 +2553,7 @@ I4210147322,Shanghai Institute of Microsystem and Information Technology,CN,faci
 I4210147332,Beijing YouAn Hospital,CN,healthcare,39.86726379394531,116.35578155517578,Beijing
 I4210147348,Northwestern Medicine,US,healthcare,41.85003,-87.65005,Chicago
 I4210147433,Beijing Friendship Hospital,CN,healthcare,39.907501220703125,116.39723205566406,Beijing
+I4210147545,Hôpital Arnaud de Villeneuve,FR,healthcare,43.610931396484375,3.876349925994873,Montpellier
 I4210147586,Texas Children's Hospital,US,healthcare,29.763280868530273,-95.36327362060547,Houston
 I4210147680,Centro de Investigaciones Biológicas Margarita Salas,ES,facility,40.416500091552734,-3.7025599479675293,Madrid
 I4210147691,Health and Environmental Sciences Institute,US,nonprofit,38.89511,-77.03637,Washington
@@ -2665,6 +2679,7 @@ I4210153965,Max Planck Institute for Biology of Ageing,DE,nonprofit,50.925411224
 I4210154143,Cyceron,FR,facility,49.18585,-0.35912,Caen
 I4210154233,Cardio-Pulmonary Institute,DE,facility,50.58727,8.67554,Giessen
 I4210154293,AvantGen (United States),US,company,32.9028434753418,-117.19061279296875,San Diego
+I4210154330,Liming Vocational University,CN,education,24.878366470336914,118.6269760131836,Quanzhou
 I4210154454,Guizhou Provincial People's Hospital,CN,healthcare,26.58333,106.71667,Guiyang
 I4210154480,Chongqing Cancer Hospital,CN,healthcare,29.560260772705078,106.55770874023438,Chongqing
 I4210154586,Instituto de Biología Funcional y Genómica,ES,facility,40.42972183227539,-3.6797499656677246,Salamanca
@@ -2770,6 +2785,7 @@ I4210160450,Centre Interdisciplinaire de Nanoscience de Marseille,FR,facility,43
 I4210160500,Institut de Pharmacologie Moléculaire et Cellulaire,FR,facility,43.63292,6.99911,Valbonne
 I4210160507,Center for Life Sciences,CN,education,39.907501220703125,116.39723205566406,Beijing
 I4210160510,Institut pour l'avancée des biosciences,FR,facility,45.17869,5.71479,Grenoble
+I4210160522,China National Rice Research Institute,CN,facility,30.293649673461914,120.16142272949219,Hangzhou
 I4210160531,Chinese People's Liberation Army,CN,government,39.9075,116.39723,Beijing
 I4210160603,RELX Group (United Kingdom),GB,company,51.50853,-0.12574,London
 I4210160625,Institut de Chirurgie Guidée par l'Image,FR,facility,48.58392,7.74553,Strasbourg
@@ -2838,6 +2854,7 @@ I4210165359,Shanxi Cardiovascular Hospital,CN,healthcare,37.86943817138672,112.5
 I4210165411,"Centro de Investigaciones Energéticas, Medioambientales y Tecnológicas",ES,facility,40.416500091552734,-3.7025599479675293,Madrid
 I4210165461,"Génétique, Génomique Fonctionnelle et Biotechnologies",FR,facility,48.39029,-4.48628,Brest
 I4210165462,Folkhälsans Forskningscentrum,FI,government,60.16952,24.93545,Helsinki
+I4210165529,University of Business and Technology,SA,education,21.49011993408203,39.186241149902344,Jeddah
 I4210165538,Institute of Molecular Biology,DE,facility,49.98185,8.28008,Mainz
 I4210165597,Austrian Agency for Health and Food Safety,AT,other,48.2546272277832,16.483871459960938,Vienna
 I4210165657,Institute of Molecular and Clinical Ophthalmology Basel,CH,nonprofit,47.55839157104492,7.573269844055176,Basel
@@ -2902,6 +2919,7 @@ I4387152675,Rheinland-Pfälzische Technische Universität Kaiserslautern-Landau,
 I4387152838,AI Sweden,SE,facility,57.70716094970703,11.966790199279785,Gothenburg
 I4387152854,Erasmus MC Transplant Institute,NL,healthcare,51.92250061035156,4.479169845581055,Rotterdam
 I4387152856,Laboratoire Interdisciplinaire des Sciences du Numérique,FR,facility,48.68333,2.13333,Gif-sur-Yvette
+I4387152863,"Pan African University Institute for Basic Sciences, Technology and Innovation",KE,education,-1.28333,36.81667,Nairobi
 I4387152877,Laboratoire des Maladies Neurodégénératives,FR,facility,48.79325,2.29275,Fontenay-aux-Roses
 I4387152927,Cancer Center Amsterdam,NL,healthcare,52.37403,4.88969,Amsterdam
 I4387152983,Osaka Metropolitan University,JP,education,34.69379,135.50107,Osaka
@@ -2975,6 +2993,7 @@ I4387155950,Institute of Biological and Medical Imaging,DE,facility,48.13743,11.
 I4387155976,Laboratory of Data Discovery for Health,HK,company,22.27832,114.17469,Hong Kong
 I4387156107,Multiscale Bioimaging,DE,education,51.53443145751953,9.932279586791992,Göttingen
 I4387156196,Van Leeuwenhoek Centre for Advanced Microscopy,NL,facility,52.37403106689453,4.889689922332764,Amsterdam
+I4387156207,Laboratoire d'Ingénierie des Systèmes Macromoléculaires,FR,facility,43.29695,5.38107,Marseille
 I4387156284,Université Paris Descartes,FR,education,48.85340881347656,2.34879994392395,Paris
 I4387156387,MGI,CN,company,22.54553985595703,114.06829833984375,Shenzhen
 I4387156414,Henry Ford Health + Michigan State University Health Sciences,US,education,42.73698,-84.48387,East Lansing
@@ -3049,6 +3068,7 @@ I4391767747,University of Constantine 3,DZ,education,36.2459,6.5671,Ali Mendjeli
 I4391767752,State Key Laboratory of Chemobiosensing and Chemometrics,CN,facility,28.19874,112.97087,Changsha
 I4391767758,State Key Laboratory of Drug Research,CN,facility,31.222219467163086,121.45806121826172,Shanghai
 I4391767770,State Key Laboratory of Urban Water Resources and Water Environment,CN,facility,45.75,126.65,Harbin
+I4391767812,State Key Laboratory of Rice Biology,CN,facility,30.293649673461914,120.16142272949219,Hangzhou
 I4391767828,State Key Laboratory of Pulp and Paper Engineering,CN,facility,23.116670608520508,113.25,Guangzhou
 I4391767857,Namur Research Institute for Life Sciences,BE,facility,50.46689987182617,4.867459774017334,Namur
 I4391767931,State Key Laboratory of Environmental Chemistry and Ecotoxicology,CN,facility,39.907501220703125,116.39723205566406,Beijing
@@ -3323,6 +3343,7 @@ I4405267740,Artios Pharma Limited (United Kingdom),GB,company,52.2,0.11667,Cambr
 I4405267758,Verily Life Sciences LLC (United States),US,company,32.95457,-97.01501,Coppell
 I4405268024,"Aprea Therapeutics, Inc. (United States)",US,company,40.31011,-75.12989,Doylestown
 I4405268041,EMTensor GmbH (Austria),AT,company,48.20849,16.37208,Vienna
+I4405268060,GlaxoSmithKline Research & Development Limited (United Kingdom),GB,company,51.50853,-0.12574,London
 I4405268091,scalable minds GmbH (Germany),DE,company,52.39886,13.06566,Potsdam
 I4405268240,Artificial Intelligence Research Center,JP,facility,35.6895,139.69171,Tokyo
 I4405268258,Penn State Cancer Institute,US,healthcare,40.28592,-76.65025,Hershey
@@ -3669,12 +3690,14 @@ I62921916,Universidade Federal Rural de Pernambuco,BR,education,-8.05389,-34.881
 I63098007,Liverpool John Moores University,GB,education,53.41058,-2.97794,Liverpool
 I63135867,University of Cincinnati,US,education,39.12711,-84.51439,Cincinnati
 I63190737,"University at Buffalo, State University of New York",US,education,42.88645,-78.87837,Buffalo
+I63274643,FH Münster University of Applied Sciences,DE,education,51.96236,7.62571,Münster
 I63341726,Université du Québec à Trois-Rivières,CA,education,46.34515,-72.5477,Trois-Rivières
 I63371133,Chongqing Jiaotong University,CN,education,29.560260772705078,106.55770874023438,Chongqing
 I63596082,Tunis El Manar University,TN,education,36.81897,10.16579,Tunis
 I63634437,Universidad Autónoma de Madrid,ES,education,40.4165,-3.70256,Madrid
 I63772739,Florida Atlantic University,US,education,26.35869,-80.0831,Boca Raton
 I63966007,Massachusetts Institute of Technology,US,education,42.3751,-71.10561,Cambridge
+I64128412,Dibrugarh University,IN,education,27.47989,94.90837,Dibrugarh
 I64185308,University of Wisconsin–Oshkosh,US,education,44.02471160888672,-88.54261016845703,Oshkosh
 I64189192,"International Institute of Information Technology, Hyderabad",IN,education,17.38405,78.45636,Hyderabad
 I64189623,Kitasato University,JP,education,35.6895,139.69171,Tokyo
