@@ -144,32 +144,52 @@ if os.environ.get("RETRY_UNVERIFIED") and os.path.exists(out_p):
     sys.exit(0)
 
 lines = list(csv.DictReader(open(lines_p, encoding="utf-8")))[:max_lines]
+if os.environ.get("ONLY"):            # e.g. ONLY=AICS-0036,AICS-0097 for a quick test
+    keep_ids = set(os.environ["ONLY"].split(","))
+    lines = [l for l in lines if l["aics_id"] in keep_ids]
 our_dois = {r["citing_doi"].lower() for r in csv.DictReader(open(cit_p, encoding="utf-8")) if r["citing_doi"]}
-prev = {}
+prev = {}          # (line, paper) -> previous output row (kept, not re-read: this is what makes runs incremental)
 if os.path.exists(out_p):
     for r in csv.DictReader(open(out_p, encoding="utf-8")):
-        prev[(r["aics_id"], r["paper_key"])] = r["first_seen"]
+        prev[(r["aics_id"], r["paper_key"])] = r
+checked_p = out_p + ".checked.json"     # (line, paper) pairs whose full text was read and did NOT name the line
+checked = set(map(tuple, json.load(open(checked_p)))) if os.path.exists(checked_p) else set()
 
-queries = [(l["aics_id"], l["gene_symbol"], f'"{l["aics_id"]}"') for l in lines]
-queries.append(("COLLECTION", "", '"Allen Cell Collection"'))
+def short_form(aics_id):
+    """AICS-0036 -> AICS-36 (None if identical)."""
+    n = int(aics_id.split("-")[1])
+    s = f"AICS-{n}"
+    return s if s != aics_id else None
+
+queries = []     # (line id, gene, query, form)
+for l in lines:
+    queries.append((l["aics_id"], l["gene_symbol"], f'"{l["aics_id"]}"', "full"))
+    sf = short_form(l["aics_id"]) if os.environ.get("SHORT_FORMS", "1") == "1" else None
+    if sf:
+        queries.append((l["aics_id"], l["gene_symbol"], f'"{sf}"', "short"))
+queries.append(("COLLECTION", "", '"Allen Cell Collection"', "full"))
 
 papers, mention_of = {}, {}
 with ThreadPoolExecutor(max_workers=4) as ex:
     results = list(ex.map(lambda q: search(q[2]), queries))
-for (qid, gene, q), res in zip(queries, results):
-    print(f"{qid:11} {len(res):>4} papers", flush=True)
+for (qid, gene, q, form), res in zip(queries, results):
+    print(f"{qid:11} {form:5} {len(res):>4} papers", flush=True)
     for r in res:
         key = r.get("pmcid") or (r.get("source", "") + ":" + str(r.get("id", "")))
         papers[key] = r
-        mention_of.setdefault(key, set()).add(qid)
+        mention_of.setdefault(key, {}).setdefault(qid, set()).add(form)
 
-print(f"{len(papers)} unique papers; reading full text ...", flush=True)
-pm = [k for k in papers if k.startswith("PMC")]
+def is_old(key):
+    return all((q, key) in prev or (q, key) in checked for q in mention_of[key])
+print(f"{len(papers)} unique papers; {sum(is_old(k) for k in papers)} already handled, reading the rest ...", flush=True)
+pm = [k for k in papers if k.startswith("PMC") and not is_old(k)]
 with ThreadPoolExecutor(max_workers=6) as ex:
     ctx = dict(zip(pm, ex.map(context_for, pm)))
 print("full text read for", sum(v is not None for v in ctx.values()), "of", len(pm), flush=True)
 
-rows = []
+rows = [r for r in prev.values()]
+for r in rows:
+    r.setdefault("form", "full")
 gene_of = {l["aics_id"]: l["gene_symbol"] for l in lines}
 for key, r in papers.items():
     authors = (r.get("authorList") or {}).get("author", []) or []
@@ -179,10 +199,17 @@ for key, r in papers.items():
     doi = (r.get("doi") or "").lower()
     c = ctx.get(key)
     for qid in sorted(mention_of[key]):
+        if (qid, key) in prev:      # already recorded; only note if a short form also matched
+            continue
+        if (qid, key) in checked:
+            continue
         num = -1 if qid == "COLLECTION" else int(qid.split("-")[1])
         hit = (c or {}).get(num)
         if c is not None and not hit:
+            checked.add((qid, key))
             continue   # full text read, but the ID is not actually there (search artefact): drop
+        if not hit and mention_of[key][qid] == {"short"}:
+            continue   # short form found only by the search and full text could not confirm it: too noisy (AICS-36 is not unique)
         role, section, snip = hit if hit else ("unverified", "", "")
         rows.append({
             "aics_id": qid, "gene_symbol": gene_of.get(qid, ""), "paper_key": key,
@@ -194,9 +221,11 @@ for key, r in papers.items():
             "is_allen": "yes" if "allen institute" in blob else "no",
             "cites_ours": "yes" if doi and doi in our_dois else "no",
             "role": role, "section": section, "context": snip,
-            "first_seen": prev.get((qid, key), today),
+            "form": "+".join(sorted(mention_of[key][qid])),
+            "first_seen": today,
         })
 rows.sort(key=lambda x: (x["pub_date"] or ""), reverse=True)
+json.dump(sorted(checked), open(checked_p, "w"))
 with open(out_p, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 from collections import Counter
