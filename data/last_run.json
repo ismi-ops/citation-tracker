@@ -1,10 +1,10 @@
 {
-  "finished_utc": "2026-12-14T17:46:58Z",
+  "finished_utc": "2026-12-14T18:02:12Z",
   "result": "ok",
   "trigger": "push",
-  "run_url": "https://github.com/ismi-ops/citation-tracker/actions/runs/49351629863",
+  "run_url": "https://github.com/ismi-ops/citation-tracker/actions/runs/49354821022",
   "publications": 39,
   "citation_links": 4417,
   "institutions": 4046,
-  "cell_line_mention_rows": 374
+  "cell_line_mention_rows": 384
 }
