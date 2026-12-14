@@ -1,8 +1,8 @@
 {
-  "finished_utc": "2026-12-14T18:31:43Z",
+  "finished_utc": "2026-12-14T18:52:09Z",
   "result": "ok",
   "trigger": "push",
-  "run_url": "https://github.com/ismi-ops/citation-tracker/actions/runs/49360916769",
+  "run_url": "https://github.com/ismi-ops/citation-tracker/actions/runs/49365027882",
   "publications": 39,
   "citation_links": 4417,
   "institutions": 4046,
