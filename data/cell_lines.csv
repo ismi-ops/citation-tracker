@@ -54,3 +54,11 @@ AICS-0114,E-cadherin,CDH1,mono; bi,adherens junctions
 AICS-0120,Tom20; mitochondrial targeting sequence,TOMM20; AAVS1,mono,mitochondria; mitochondrial matrix
 AICS-0122,T-box protein (eomesodermin),EOMES,mono,transcription factor
 AICS-0126,vascular endothelial (VE)-cadherin,CDH5,mono; bi,endothelial adherens junctions
+AICS-0097,myosin heavy chain 7,MYH7,disease variant,Cardiomyopathy: MYH7 p.Gly256Glu (parent AICS-0075)
+AICS-0104,myosin heavy chain 7,MYH7,disease variant,Cardiomyopathy: MYH7 p.His251Asn (parent AICS-0075)
+AICS-0105,myosin heavy chain 7,MYH7,disease variant,Cardiomyopathy: MYH7 p.Arg369Gln (parent AICS-0075)
+AICS-0106,myosin heavy chain 7,MYH7,disease variant,Cardiomyopathy: MYH7 p.Ser291Phe (parent AICS-0075)
+AICS-0107,myosin heavy chain 7,MYH7,disease variant,Cardiomyopathy: MYH7 p.Val606Met (parent AICS-0075)
+AICS-0109,myosin heavy chain 7,MYH7,disease variant,Cardiomyopathy: MYH7 p.Glu525Lys (parent AICS-0075)
+AICS-0119,lamin A/C,LMNA,disease variant,Laminopathy: LMNA p.Gly608= (parent AICS-0013)
+AICS-0113,myosin heavy chain 3,MYH3,disease variant,Skeletal myopathy: MYH3 p.Gly769Val (parent AICS-0075)
