@@ -75,6 +75,20 @@ h2{font-size:15px;margin:0 0 10px}
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin:0 0 14px}
 .tab{background:none;border:none;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;color:var(--text-2);font-weight:600;white-space:nowrap}
 .tab:hover{color:var(--text)} .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+/* per-section color identity: each card and tab gets its own brand color (decorative; text uses the ink versions) */
+.card{--cc:var(--c-blue);--cci:var(--accent-ink);border-top:3px solid var(--cc)}
+.card[data-cid="topinst"],.card[data-cid="install"]{--cc:var(--c-violet);--cci:var(--ink-violet)}
+.card[data-cid="pubs"],.card[data-cid="lines"],.card[data-cid="maploc"]{--cc:var(--c-teal);--cci:var(--ink-teal)}
+.card[data-cid="citing"],.card[data-cid="countries"]{--cc:var(--c-orange);--cci:var(--ink-orange)}
+.card[data-cid="mentions"],.card[data-cid="insttypes"]{--cc:var(--c-pink);--cci:var(--ink-pink)}
+.card[data-cid="map"]{--cc:var(--c-ochre);--cci:var(--ink-ochre)}
+.card[data-cid="summary"]{border-top-color:var(--border)}
+.card>h2.ch::before,.card>h2.ch:focus-visible{color:var(--cci)}
+.card .hb .fill{background:var(--cc)} .card .bar{fill:var(--cc)}
+.card a,.card .xp,.card details summary{color:var(--cci)}
+.tab[data-tab="papers"]{--cc:var(--c-blue);--cci:var(--accent-ink)} .tab[data-tab="cells"]{--cc:var(--c-teal);--cci:var(--ink-teal)}
+.tab[data-tab="inst"]{--cc:var(--c-violet);--cci:var(--ink-violet)} .tab[data-tab="map"]{--cc:var(--c-orange);--cci:var(--ink-orange)}
+.tab[aria-selected="true"]{border-bottom-color:var(--cc);color:var(--cci)} .tab:hover{color:var(--cci)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}
 .chip button{background:none;border:none;cursor:pointer;color:inherit;font-size:14px;line-height:1;padding:0 6px;border-radius:999px}
