@@ -20,6 +20,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,6 +55,7 @@ jobs:
               "citation_links": rows("data/citations.csv"),
               "institutions": rows("data/institutions.csv"),
               "cell_line_mention_rows": rows("data/cell_line_mentions.csv"),
+              "cell_line_rows_unverified": sum(1 for r in csv.DictReader(open("data/cell_line_mentions.csv", encoding="utf-8")) if r["role"] == "unverified"),
           }, open("data/last_run.json", "w"), indent=2)
           PY
       - name: Save updated data

@@ -112,6 +112,10 @@ if os.environ.get("RETRY_UNVERIFIED") and os.path.exists(out_p):
     # and fill in journal names. No new searching.
     rows = list(csv.DictReader(open(out_p, encoding="utf-8")))
     todo = sorted({r["pmcid"] for r in rows if r["role"] == "unverified" and r["pmcid"]})
+    limit = int(os.environ.get("RETRY_LIMIT", "0") or 0)   # weekly run: a random handful, so a bad week cannot stall it
+    if limit and len(todo) > limit:
+        import random
+        todo = random.sample(todo, limit)
     print(len(todo), "papers to retry", flush=True)
     with ThreadPoolExecutor(max_workers=2) as ex:
         got = dict(zip(todo, ex.map(context_for, todo)))

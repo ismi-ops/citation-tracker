@@ -19,4 +19,8 @@ if [ "$prev" -gt 100 ] && [ "$now" -lt $(( prev * 9 / 10 )) ]; then
   exit 1
 fi
 python3 -I scripts/geocode_institutions.py data/citations.csv data/institutions.csv
+# Gently re-read a few cell line papers whose full text failed before (Europe PMC is flaky); never fails the run.
+if [ -f data/cell_line_mentions.csv ]; then
+  RETRY_UNVERIFIED=1 RETRY_LIMIT=6 timeout 15m python3 -I scripts/find_cell_line_mentions.py data/cell_lines.csv data/citations.csv data/cell_line_mentions.csv || echo "mention retry skipped" >&2
+fi
 python3 -I scripts/build_site.py data/watchlist.csv data/citations.csv site/template.html site-out/index.html data/cell_line_mentions.csv data/cell_lines.csv data/institutions.csv site/world.path.txt
