@@ -62,6 +62,10 @@ h2{font-size:15px;margin:0 0 10px}
 .tile:nth-child(6n+2){border-top-color:var(--c-teal)!important} .tile:nth-child(6n+3){border-top-color:var(--c-violet)!important}
 .tile:nth-child(6n+4){border-top-color:var(--c-orange)!important} .tile:nth-child(6n+5){border-top-color:var(--c-pink)!important}
 .tile:nth-child(6n){border-top-color:var(--c-ochre)!important}
+.xp{background:none;border:none;padding:0 2px;margin:0;color:var(--accent-ink);cursor:pointer;font:inherit;font-weight:600;text-decoration:underline dotted;text-underline-offset:2px}
+.xp:hover{text-decoration:underline}
+.xp:focus-visible{outline:2px solid var(--accent);border-radius:3px}
+.cite{margin-bottom:5px;line-height:1.35} .cite:last-child{margin-bottom:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--text-2)}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -480,6 +484,8 @@ function start(D){
   }
   $("#pubclear").addEventListener("click", () => setF("pub", ""));
 
+  C.forEach((c, i) => c._i = i);
+  const open = {a:new Set(), i:new Set()};   // which rows have their authors / institutions expanded
   let cur = [];
   function list(){
     cur = filtered();
@@ -487,21 +493,38 @@ function start(D){
     $("#ctbl tbody").innerHTML = cur.slice(0, shown).map(c => {
       const link = c.doi ? `https://doi.org/${c.doi}` : "";
       const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(c.t || "(untitled)")}</a>` : esc(c.t || "(untitled)");
-      const more = c.n > 2 ? ` <span class="muted">(+${c.n - 2})</span>` : "";
-      const au = c.fa ? esc(c.fa) + (c.la && c.la !== c.fa ? " / " + esc(c.la) : "") + more : "";
-      const inst = c.in.slice(0, 3).map(i => esc(iname(i))).join("; ") + (c.in.length > 3 ? ` <span class="muted">(+${c.in.length - 3})</span>` : "");
-      const cites = c.p.map(p => esc(shortT(pubById[p].title))).join("<br>");
+      const key = c._i, hasAu = c.au && c.au.length > 2;
+      const btn = (x, label, expanded, tip) => `<button type="button" class="xp" data-x="${x}" data-k="${key}" aria-expanded="${expanded}" title="${esc(tip)}">${label}</button>`;
+      let au;
+      if(hasAu && open.a.has(key)){
+        au = esc(c.au.join("; ")) + (c.n > c.au.length ? ` <span class="muted">… and ${fmt(c.n - c.au.length)} more</span>` : "") + " " + btn("a", "show less", true, "Collapse the author list");
+      } else {
+        au = c.fa ? esc(c.fa) + (c.la && c.la !== c.fa ? " / " + esc(c.la) : "") +
+          (c.n > 2 ? " " + (hasAu ? btn("a", "+" + (c.n - 2), false, "Show all " + c.n + " authors") : `<span class="muted">(+${c.n - 2})</span>`) : "") : "";
+      }
+      let inst;
+      if(c.in.length > 3 && open.i.has(key)) inst = c.in.map(i => esc(iname(i))).join("; ") + " " + btn("i", "show less", true, "Collapse the institution list");
+      else inst = c.in.slice(0, 3).map(i => esc(iname(i))).join("; ") + (c.in.length > 3 ? " " + btn("i", "+" + (c.in.length - 3), false, "Show all " + c.in.length + " institutions") : "");
+      const cites = c.p.map(p => { const pb = pubById[p], t = esc(pb.title);
+        return `<div class="cite">${pb.doi ? `<a href="https://doi.org/${esc(pb.doi)}" target="_blank" rel="noopener">${t}</a>` : t}</div>`; }).join("");
       return `<tr><td class="num">${esc(c.d)}</td><td>${isNew(c) ? '<span class="badge">NEW</span>' : ""}${title}<div class="small muted">${esc(c.ty)}</div></td>
-        <td>${au}</td><td>${inst}</td><td>${esc(c.v)}</td><td class="small">${cites}</td></tr>`;
+        <td>${au}</td><td>${inst}</td><td>${esc(c.v)}</td><td class="small" style="min-width:220px">${cites}</td></tr>`;
     }).join("") || '<tr><td colspan="6" class="muted">No papers match these filters.</td></tr>';
     $("#more").classList.toggle("hidden", cur.length <= shown);
     $("#more").textContent = `Show more (${fmt(cur.length - shown)} left)`;
   }
   $("#more").addEventListener("click", () => { shown += 100; list(); });
+  $("#ctbl tbody").addEventListener("click", e => {
+    const b = e.target.closest("button.xp"); if(!b) return;
+    const set = open[b.dataset.x], k = +b.dataset.k;
+    if(set.has(k)) set.delete(k); else set.add(k);
+    list();
+    const again = $("#ctbl tbody").querySelector(`button.xp[data-x="${b.dataset.x}"][data-k="${k}"]`); if(again) again.focus();
+  });
   $("#csv").addEventListener("click", () => {
     const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const head = ["date", "title", "doi", "type", "venue", "first_author", "last_author", "institutions", "cites", "first_seen"];
-    const lines = [head.join(",")].concat(cur.map(c => [c.d, c.t, c.doi, c.ty, c.v, c.fa, c.la, c.in.map(iname).join("; "), c.p.map(p => pubById[p].title).join(" | "), c.fs].map(q).join(",")));
+    const head = ["date", "title", "doi", "type", "venue", "first_author", "last_author", "institutions", "cites", "first_seen", "all_authors"];
+    const lines = [head.join(",")].concat(cur.map(c => [c.d, c.t, c.doi, c.ty, c.v, c.fa, c.la, c.in.map(iname).join("; "), c.p.map(p => pubById[p].title).join(" | "), c.fs, (c.au || []).join("; ")].map(q).join(",")));
     download("citing-papers.csv", lines.join("\n"));
   });
   function download(name, text){

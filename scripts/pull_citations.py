@@ -48,6 +48,7 @@ for n, w in enumerate(watch, 1):
                 "citing_title": c.get("title") or "", "citing_date": c.get("publication_date") or "",
                 "citing_year": c.get("publication_year") or "", "citing_type": c.get("type") or "",
                 "venue": loc.get("display_name") or "",
+                "authors": "; ".join(a["author"]["display_name"] for a in auths if a.get("author", {}).get("display_name")),
                 "first_author": auths[0]["author"]["display_name"] if auths else "",
                 "last_author": auths[-1]["author"]["display_name"] if auths else "",
                 "n_authors": len(auths), "institutions": "; ".join(n for _, n in ordered),
