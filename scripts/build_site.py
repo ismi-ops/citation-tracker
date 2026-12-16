@@ -87,11 +87,30 @@ if len(sys.argv) > 6 and os.path.exists(sys.argv[5]):
     for m in by_paper.values():
         m["role"] = min((x[1] for x in m["l"]), key=lambda x: rank.get(x, 9))
     mentions_out = sorted(by_paper.values(), key=lambda m: m["d"], reverse=True)
+# ---- optional: our software tools (argv 10) and the papers naming them (argv 11)
+tools_out, tool_mentions_out = [], []
+if len(sys.argv) > 10 and os.path.exists(sys.argv[10]):
+    tools_out = [{"id": r["tool_id"], "name": r["name"], "kind": r["kind"], "desc": r["description"], "url": r["url"], "gh": r.get("github", "")}
+                 for r in csv.DictReader(open(sys.argv[10], encoding="utf-8"))]
+    tp = {}
+    if len(sys.argv) > 11 and os.path.exists(sys.argv[11]):
+        for r in csv.DictReader(open(sys.argv[11], encoding="utf-8")):
+            m = tp.get(r["paper_key"])
+            if not m:
+                m = tp[r["paper_key"]] = {
+                    "t": clean(r["title"]), "doi": r["doi"], "pmc": r["pmcid"], "d": r["pub_date"], "y": r["pub_year"],
+                    "j": clean_venue(r["journal"]), "fa": r["first_author"], "la": r["last_author"], "n": r["n_authors"],
+                    "pre": r["is_preprint"] == "yes", "al": r["is_allen"] == "yes", "ours": r["cites_ours"] == "yes",
+                    "fs": r["first_seen"], "l": []}
+            m["l"].append([r["tool_id"], r["role"], r["section"], r["context"]])
+            m["fs"] = min(m["fs"], r["first_seen"])
+        tool_mentions_out = sorted(tp.values(), key=lambda m: m["d"], reverse=True)
+
 first_seen = sorted({c["fs"] for c in rows})
 payload = {
     "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
     "baseline": first_seen[0] if first_seen else "",   # the first-ever pull: nothing counts as "new" then
-    "pubs": pubs, "citing": rows, "lines": lines_out, "mentions": mentions_out,
+    "pubs": pubs, "citing": rows, "lines": lines_out, "mentions": mentions_out, "tools": tools_out, "toolmentions": tool_mentions_out,
     "insts": insts, "world": world,
 }
 data = zlib.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)   # abstracts make it big; the browser inflates after decrypting

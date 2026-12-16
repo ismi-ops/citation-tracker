@@ -82,6 +82,8 @@ h2{font-size:15px;margin:0 0 10px}
 .card[data-cid="citing"],.card[data-cid="countries"]{--cc:var(--c-orange);--cci:var(--ink-orange)}
 .card[data-cid="mentions"],.card[data-cid="insttypes"]{--cc:var(--c-pink);--cci:var(--ink-pink)}
 .card[data-cid="map"]{--cc:var(--c-ochre);--cci:var(--ink-ochre)}
+.card[data-cid="tools"],.card[data-cid="toolpapers"]{--cc:var(--c-pink);--cci:var(--ink-pink)}
+.tab[data-tab="tools"]{--cc:var(--c-pink);--cci:var(--ink-pink)}
 .card[data-cid="summary"]{border-top-color:var(--border)}
 .card>h2.ch::before,.card>h2.ch:focus-visible{color:var(--cci)}
 .card .hb .fill{background:var(--cc)} .card .bar{fill:var(--cc)}
@@ -183,6 +185,7 @@ svg text{fill:var(--text-2);font-size:11px}
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-tab="papers" aria-selected="true">Papers</button>
     <button class="tab" role="tab" data-tab="cells" id="tabcells" aria-selected="false">Cell lines</button>
+    <button class="tab" role="tab" data-tab="tools" aria-selected="false">Tools</button>
     <button class="tab" role="tab" data-tab="inst" aria-selected="false">Institutions</button>
     <button class="tab" role="tab" data-tab="map" aria-selected="false">Map</button>
   </nav>
@@ -252,6 +255,31 @@ svg text{fill:var(--text-2);font-size:11px}
       <p><button class="btn hidden" id="mmore" type="button">Show more</button></p>
       <div class="note">"Unverified" means the paper matched the search but its full text could not be read to confirm where the line is named.
         "Also cites us" marks papers that also cite one of the tracked publications.</div></section>
+  </div>
+
+  <!-- ============ TOOLS ============ -->
+  <div id="tab-tools" role="tabpanel" class="hidden">
+    <section class="card" data-cid="tools"><h2>Which tools are being used</h2>
+      <p class="note" style="margin:0 0 12px">Papers whose full text names one of our software tools. Only open-access full text can be searched, so this undercounts real use.</p>
+      <div class="scroll"><table id="tltbl"><thead><tr>
+        <th>Tool</th><th>What it is</th><th class="num">Papers</th><th class="num">In methods</th><th class="num">Outside Allen</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="note">Click a tool to see the papers that name it.</div></section>
+    <section class="card" data-cid="toolpapers"><h2>Papers naming our tools <span class="muted" id="tp-count"></span></h2>
+      <div class="filters">
+        <input type="search" id="tq" placeholder="Search title, author, journal" aria-label="Search tool papers">
+        <select id="ttool" aria-label="Tool"></select>
+        <select id="trole" aria-label="Where it appears"><option value="">Any mention</option><option value="methods">Methods section only</option></select>
+        <label class="chk"><input type="checkbox" id="text" checked> Outside Allen Institute only</label>
+        <label class="chk"><input type="checkbox" id="tnew"> New since last update</label>
+        <button class="btn" id="treset" type="button">Reset</button>
+        <button class="btn" id="tcsv" type="button">Download CSV</button>
+      </div>
+      <div class="scroll"><table id="tptbl"><thead><tr>
+        <th>Date</th><th>Paper</th><th>Authors (first / last)</th><th>Journal</th><th>Tool(s)</th><th>Where named</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p><button class="btn hidden" id="tmore" type="button">Show more</button></p>
+      <div class="note">"Unverified" means the paper matched the search but its full text could not be read to confirm where the tool is named.</div></section>
   </div>
 
   <!-- ============ INSTITUTIONS ============ -->
@@ -448,7 +476,7 @@ function start(D){
     if(F.newOnly) items.push(["newOnly", "New since last update"]);
     if(F.q) items.push(["q", "Search: " + F.q]);
     const box = $("#chips");
-    box.classList.toggle("hidden", !items.length || tab === "cells");
+    box.classList.toggle("hidden", !items.length || tab === "cells" || tab === "tools");
     box.innerHTML = items.map(([k, l]) => `<span class="chip">${esc(l)}<button type="button" data-k="${k}" aria-label="Remove filter: ${esc(l)}">×</button></span>`).join("") +
       (items.length > 1 ? '<button class="btn" type="button" data-k="*">Clear all</button>' : "");
     box.querySelectorAll("button[data-k]").forEach(b => b.addEventListener("click", () => b.dataset.k === "*" ? clearAll() : setF(b.dataset.k, b.dataset.k === "newOnly" ? false : b.dataset.k === "kinds" ? [] : "")));
@@ -464,13 +492,15 @@ function start(D){
   let tab = "papers", shown = 50;
   function showTab(name){
     if(name === "cells" && !hasMentions) name = "papers";
+    if(name === "tools" && !(D.tools && D.tools.length)) name = "papers";
     tab = name; store.set("ct_tab", name);
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-    ["papers", "cells", "inst", "map"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== name));
+    ["papers", "cells", "tools", "inst", "map"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== name));
     renderAll();
   }
   document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
   if(!hasMentions) $("#tabcells").classList.add("hidden");
+  if(!(D.tools && D.tools.length)) document.querySelector('.tab[data-tab="tools"]').classList.add("hidden");
   $("#seeall").addEventListener("click", e => { e.preventDefault(); showTab("inst"); });
   const toPapers = () => { showTab("papers"); $("#ctbl").scrollIntoView({behavior:"smooth", block:"start"}); };
 
@@ -759,16 +789,71 @@ function start(D){
   }
   let cellsReady = false;
 
+  // ================= TOOLS =================
+  function toolsTab(){
+    const M = D.toolmentions || [], T = D.tools || [], G = {q:"", tool:"", role:"", ext:true, newOnly:false};
+    const byId = Object.fromEntries(T.map(t => [t.id, t]));
+    const mFirst = M.reduce((a, m) => m.fs < a ? m.fs : a, "9999");
+    const mNew = m => m.fs > mFirst && m.fs >= newCut;
+    const roleLabel = {"methods":"Methods", "text":"Text", "acknowledgments/other":"Acknowledgments", "unverified":"Unverified"};
+    $("#ttool").innerHTML = opt("", "All tools") + T.map(t => opt(t.id, t.name)).join("");
+    const hay = m => m._h || (m._h = (m.t + " " + m.fa + " " + m.la + " " + m.j).toLowerCase());
+    const mmatch = m => !(G.ext && m.al) && !(G.newOnly && !mNew(m)) && !(G.q && !hay(m).includes(G.q.toLowerCase()));
+    const hits = (m, id) => m.l.filter(x => (!id || x[0] === id) && (!G.role || x[1] === G.role));
+    const tname = id => (byId[id] && byId[id].name) || id;
+    let shown = 50, cur = [];
+    function render(){
+      const all = M.filter(m => !(G.newOnly && !mNew(m)) && !(G.q && !hay(m).includes(G.q.toLowerCase())));
+      const n = {}, nm = {}, nx = {};
+      all.forEach(m => m.l.forEach(x => { n[x[0]] = (n[x[0]] || 0) + 1; if(x[1] === "methods") nm[x[0]] = (nm[x[0]] || 0) + 1; if(!m.al) nx[x[0]] = (nx[x[0]] || 0) + 1; }));
+      $("#tltbl tbody").innerHTML = T.map(t => `<tr class="clk${G.tool === t.id ? " sel" : ""}" data-t="${esc(t.id)}">
+        <td><b>${esc(t.name)}</b>${t.url ? ` <a href="${esc(t.url)}" target="_blank" rel="noopener" title="Open the tool">↗</a>` : ""}</td><td class="small">${esc(t.desc)}</td>
+        <td class="num">${fmt(n[t.id] || 0)}</td><td class="num">${fmt(nm[t.id] || 0)}</td><td class="num">${fmt(nx[t.id] || 0)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No tools listed.</td></tr>';
+      $("#tltbl tbody").querySelectorAll("tr[data-t]").forEach(tr => tr.addEventListener("click", e => { if(e.target.closest("a")) return;
+        G.tool = G.tool === tr.dataset.t ? "" : tr.dataset.t; $("#ttool").value = G.tool; shown = 50; render();
+        if(G.tool) $("#tptbl").scrollIntoView({behavior:"smooth", block:"start"}); }));
+      cur = M.filter(m => mmatch(m) && hits(m, G.tool).length);
+      $("#tp-count").textContent = `· ${fmt(cur.length)} papers`;
+      $("#tptbl tbody").innerHTML = cur.slice(0, shown).map(m => {
+        const link = m.doi ? `https://doi.org/${m.doi}` : (m.pmc ? `https://europepmc.org/article/PMC/${m.pmc}` : "");
+        const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(m.t || "(untitled)")}</a>` : esc(m.t || "(untitled)");
+        const h = hits(m, G.tool);
+        const ctx = h.filter(x => x[3]).slice(0, 3).map(x => `<p><b>${esc(tname(x[0]))}</b>${x[2] ? ` · ${esc(x[2])}` : ""}: ${esc(x[3])}</p>`).join("");
+        const au = m.fa ? esc(m.fa) + (m.la && m.la !== m.fa ? " / " + esc(m.la) : "") + (m.n > 2 ? ` <span class="muted">(+${m.n - 2})</span>` : "") : "";
+        const flags = (mNew(m) ? '<span class="badge">NEW</span>' : "") + (m.pre ? '<span class="tag t-ochre">preprint</span>' : "") + (m.al ? '<span class="tag t-pink">Allen</span>' : "");
+        const where = [...new Set(h.map(x => x[1]))].map(r => `<span class="tag${r === "methods" ? " strong" : ""}">${esc(roleLabel[r] || r)}</span>`).join("");
+        return `<tr><td class="num">${esc((m.d || m.y || "").slice(0, 10))}</td><td>${title}<div class="small">${flags}</div>${ctx ? `<details><summary>Show context</summary>${ctx}</details>` : ""}</td>
+          <td>${au}</td><td>${esc(m.j)}</td><td class="small">${[...new Set(h.map(x => tname(x[0])))].map(esc).join(", ")}</td><td>${where}</td></tr>`;
+      }).join("") || `<tr><td colspan="6" class="muted">${M.length ? "No papers match these filters." : "No papers found yet. The first search runs with the next scheduled update."}</td></tr>`;
+      $("#tmore").classList.toggle("hidden", cur.length <= shown);
+      $("#tmore").textContent = `Show more (${fmt(cur.length - shown)} left)`;
+    }
+    $("#tmore").addEventListener("click", () => { shown += 100; render(); });
+    const bind = (id, key, ev = "change") => $(id).addEventListener(ev, e => { G[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value; shown = 50; render(); });
+    bind("#tq", "q", "input"); bind("#ttool", "tool"); bind("#trole", "role"); bind("#text", "ext"); bind("#tnew", "newOnly");
+    $("#treset").addEventListener("click", () => { Object.assign(G, {q:"", tool:"", role:"", ext:true, newOnly:false});
+      $("#tq").value = ""; $("#ttool").value = ""; $("#trole").value = ""; $("#text").checked = true; $("#tnew").checked = false; shown = 50; render(); });
+    $("#tcsv").addEventListener("click", () => {
+      const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      const head = ["date", "title", "doi", "journal", "first_author", "last_author", "tools", "where_named", "allen_affiliated", "preprint", "also_cites_us", "context"];
+      download("tool-papers.csv", [head.join(",")].concat(cur.map(m => { const h = hits(m, G.tool);
+        return [m.d, m.t, m.doi, m.j, m.fa, m.la, h.map(x => tname(x[0])).join("; "), h.map(x => x[1]).join("; "), m.al ? "yes" : "no", m.pre ? "yes" : "no", m.ours ? "yes" : "no", (h[0] && h[0][3]) || ""].map(q).join(","); })).join("\n"));
+    });
+    render();
+  }
+  let toolsReady = false;
+
   // ---------- render dispatcher
   function renderAll(){
     chips();
     if(tab === "papers"){ chart(); topInsts(); pubTable(); list(); }
     else if(tab === "cells"){ if(!cellsReady){ cellsReady = true; cellLines(); } }
+    else if(tab === "tools"){ if(!toolsReady){ toolsReady = true; toolsTab(); } }
     else if(tab === "inst") instTab();
     else if(tab === "map") mapTab();
   }
   const savedTab = store.get("ct_tab");
-  showTab(["papers", "cells", "inst", "map"].includes(savedTab) ? savedTab : "papers");
+  showTab(["papers", "cells", "tools", "inst", "map"].includes(savedTab) ? savedTab : "papers");
 }
 </script>
 </body>
