@@ -20,7 +20,7 @@ if [ "$prev" -gt 100 ] && [ "$now" -lt $(( prev * 9 / 10 )) ]; then
 fi
 python3 -I scripts/geocode_institutions.py data/citations.csv data/institutions.csv
 # Gently re-read a few cell line papers whose full text failed before (Europe PMC is flaky); never fails the run.
-if [ -f data/cell_line_mentions.csv ]; then
+if [ -f data/cell_line_mentions.csv ] && [ "${GITHUB_EVENT_NAME:-}" != "push" ]; then   # not on code pushes: Europe PMC can make it slow
   RETRY_UNVERIFIED=1 RETRY_LIMIT=6 timeout 15m python3 -I scripts/find_cell_line_mentions.py data/cell_lines.csv data/citations.csv data/cell_line_mentions.csv || echo "mention retry skipped" >&2
 fi
 python3 -I scripts/fetch_abstracts.py data/citations.csv data/abstracts.csv || echo "abstract fetch skipped" >&2
