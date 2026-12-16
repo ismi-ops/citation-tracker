@@ -10,7 +10,7 @@ python3 -I scripts/build_watchlist.py data/publications_matched.csv data/overrid
 
 prev=$(wc -l < data/citations.csv 2>/dev/null || echo 0)
 cp data/citations.csv build/citations.prev.csv 2>/dev/null || true
-python3 -I scripts/pull_citations.py data/watchlist.csv data/citations.csv
+python3 -I scripts/pull_citations.py data/watchlist.csv data/citations.csv data/excluded_authors.txt
 now=$(wc -l < data/citations.csv)
 # Safety net: a partial OpenAlex outage must not wipe history (it would also reset "new" flags).
 if [ "$prev" -gt 100 ] && [ "$now" -lt $(( prev * 9 / 10 )) ]; then

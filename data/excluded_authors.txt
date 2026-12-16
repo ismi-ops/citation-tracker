@@ -1,0 +1,5 @@
+# Citing papers are left out when ALL of these people are authors, or when ANY ONE of them is an author and the paper also carries an Allen Institute affiliation.
+# One name per line; * matches anything; case and accents are ignored. Lines starting with # are notes.
+matheus* viana
+suraj mishra
+ashwin samudre
