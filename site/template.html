@@ -122,6 +122,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 mark{background:#FFEB23;color:#191919;border-radius:2px;padding:0 2px}
 details summary{cursor:pointer;color:var(--accent-ink);font-size:12px}
 details p{margin:4px 0 0;font-size:12px;color:var(--text-2)}
+.abs{margin-top:4px} .abs p{max-width:60ch;line-height:1.4}
 .muted{color:var(--text-2)} .small{font-size:12px}
 .selstrip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px}
 .bars{display:flex;flex-direction:column;gap:6px}
@@ -309,6 +310,7 @@ async function decrypt(pw){
   const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(p.salt), iterations:p.iter, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["decrypt"]);
   const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(p.iv)}, key, b64(p.ct));
+  if(p.z){ const raw = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(raw)); }
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function tryUnlock(pw){
@@ -523,7 +525,7 @@ function start(D){
       else inst = c.in.slice(0, 3).map(i => esc(iname(i))).join("; ") + (c.in.length > 3 ? " " + btn("i", "+" + (c.in.length - 3), false, "Show all " + c.in.length + " institutions") : "");
       const cites = c.p.map(p => { const pb = pubById[p], t = esc(pb.title);
         return `<div class="cite">${pb.doi ? `<a href="https://doi.org/${esc(pb.doi)}" target="_blank" rel="noopener">${t}</a>` : t}</div>`; }).join("");
-      return `<tr><td class="num">${esc(c.d)}</td><td>${isNew(c) ? '<span class="badge">NEW</span>' : ""}${title}<div class="small muted">${esc(c.ty)}</div></td>
+      return `<tr><td class="num">${esc(c.d)}</td><td>${isNew(c) ? '<span class="badge">NEW</span>' : ""}${title}<div class="small muted">${esc(c.ty)}</div>${c.ab ? `<details class="abs"><summary>Abstract</summary><p>${esc(c.ab)}</p></details>` : ""}</td>
         <td>${au}</td><td>${inst}</td><td>${esc(c.v)}</td><td class="small" style="min-width:220px">${cites}</td></tr>`;
     }).join("") || '<tr><td colspan="6" class="muted">No papers match these filters.</td></tr>';
     $("#more").classList.toggle("hidden", cur.length <= shown);

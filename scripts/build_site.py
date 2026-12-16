@@ -3,7 +3,7 @@ Usage: SITE_PASSWORD=... python3 -I build_site.py watchlist.csv citations.csv te
 The data is encrypted in the output (AES-256-GCM, key from PBKDF2-SHA256), so the page and the
 site files are unreadable without the password. The password is never written to disk.
 """
-import base64, csv, datetime, hashlib, html, json, os, re, sys
+import zlib, base64, csv, datetime, hashlib, html, json, os, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 watch_p, cit_p, tpl_p, out_p = sys.argv[1:5]
@@ -40,6 +40,13 @@ for r in csv.DictReader(open(cit_p, encoding="utf-8")):
             "fs": r["first_seen"], "p": []}
     c["p"].append(pid)
     c["fs"] = min(c["fs"], r["first_seen"])
+
+# abstracts (optional 9th argument): data/abstracts.csv from fetch_abstracts.py
+if len(sys.argv) > 9 and os.path.exists(sys.argv[9]):
+    ab = {r["citing_oa_id"]: r["abstract"] for r in csv.DictReader(open(sys.argv[9], encoding="utf-8")) if r["abstract"]}
+    for oid, c in citing.items():
+        if oid in ab:
+            c["ab"] = clean(ab[oid])
 
 rows = sorted(citing.values(), key=lambda c: c["d"], reverse=True)
 
@@ -87,13 +94,13 @@ payload = {
     "pubs": pubs, "citing": rows, "lines": lines_out, "mentions": mentions_out,
     "insts": insts, "world": world,
 }
-data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+data = zlib.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)   # abstracts make it big; the browser inflates after decrypting
 
 salt, iv, iters = os.urandom(16), os.urandom(12), 250_000
 key = hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, iters, 32)
 ct = AESGCM(key).encrypt(iv, data, None)          # ciphertext || tag, as WebCrypto expects
 enc = {"salt": base64.b64encode(salt).decode(), "iv": base64.b64encode(iv).decode(),
-       "iter": iters, "ct": base64.b64encode(ct).decode()}
+       "z": 1, "iter": iters, "ct": base64.b64encode(ct).decode()}
 
 html = open(tpl_p, encoding="utf-8").read().replace("__ENCRYPTED__", json.dumps(enc))
 os.makedirs(os.path.dirname(out_p) or ".", exist_ok=True)
