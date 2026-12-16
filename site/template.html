@@ -98,6 +98,13 @@ tbody tr:nth-child(even) td{background:var(--bg);background:color-mix(in srgb,va
 .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
 .grid2>.card{margin-bottom:16px}
 @media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px;align-items:center}
+.kinds .lbl{font-size:12px;color:var(--text-2);margin-right:2px}
+.kp{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer}
+.kp .n{color:var(--text-2);font-variant-numeric:tabular-nums;margin-left:4px}
+.kp:hover{border-color:var(--cc)} .kp:focus-visible{outline:2px solid var(--cc);outline-offset:2px}
+.kp[aria-pressed="true"]{background:color-mix(in srgb,var(--cc) 16%,var(--surface));border-color:var(--cc);font-weight:600}
+.kp.zero{opacity:.45}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .filters input[type=search],.filters select{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;min-width:0}
 .filters input[type=search]{flex:1 1 220px}
@@ -205,12 +212,14 @@ svg text{fill:var(--text-2);font-size:11px}
         <input type="search" id="q" placeholder="Search title, author, institution, venue" aria-label="Search">
         <select id="fpub" aria-label="Publication"></select>
         <select id="fyear" aria-label="Year"></select>
-        <select id="ftype" aria-label="Type"></select>
+        <select id="fcc" aria-label="Country"></select>
+        <select id="fit" aria-label="Institution kind"></select>
         <select id="finst" aria-label="Institution"></select>
         <label class="chk"><input type="checkbox" id="fnew"> New since last update</label>
         <button class="btn" id="reset" type="button">Reset</button>
         <button class="btn" id="csv" type="button">Download CSV</button>
       </div>
+      <div class="kinds" id="kinds" role="group" aria-label="Kind of paper (pick one or more)"></div>
       <div class="scroll"><table id="ctbl"><thead><tr>
         <th>Date</th><th>Title</th><th>Authors (first / last)</th><th>Institutions</th><th>Venue</th><th>Cites</th>
       </tr></thead><tbody></tbody></table></div>
@@ -376,13 +385,23 @@ function start(D){
   });
 
   // ---------- shared filters
-  const F = { q:"", pub:"", year:"", type:"", inst:"", newOnly:false };
+  const F = { q:"", pub:"", year:"", kinds:[], cc:"", itype:"", inst:"", newOnly:false };
+  // plain-language kinds of paper; OpenAlex types are grouped (order = display order)
+  const KINDS = [["article","Research article"],["review","Review"],["preprint","Preprint"],["dissertation","Dissertation / thesis"],
+    ["conference","Conference paper"],["book","Book / chapter"],["data","Data / software"],["editorial","Editorial / erratum"],["peer-review","Peer review report"],["other","Other"]];
+  const KIND_OF = {article:"article",review:"review",preprint:"preprint",dissertation:"dissertation","conference-paper":"conference","conference-abstract":"conference",
+    "book-chapter":"book",book:"book","reference-entry":"book","data-paper":"data",dataset:"data","software-paper":"data",editorial:"editorial",erratum:"editorial",letter:"editorial","peer-review":"peer-review"};
+  const kindOf = c => c._k || (c._k = KIND_OF[c.ty] || "other");
+  const ccs = c => c._cc || (c._cc = new Set(c.in.map(i => I[i] && I[i][1]).filter(Boolean)));
+  const its = c => c._it || (c._it = new Set(c.in.map(i => I[i] && I[i][2]).filter(Boolean)));
   const hay = c => (c._h || (c._h = (c.t + " " + c.fa + " " + c.la + " " + c.in.map(iname).join(" ") + " " + c.v).toLowerCase()));
   function match(c, skip){
     if(F.q && !hay(c).includes(F.q.toLowerCase())) return false;
     if(F.pub && !c.p.includes(F.pub)) return false;
     if(skip !== "year" && F.year && c.y !== F.year) return false;
-    if(F.type && c.ty !== F.type) return false;
+    if(skip !== "kinds" && F.kinds.length && !F.kinds.includes(kindOf(c))) return false;
+    if(F.cc && !ccs(c).has(F.cc)) return false;
+    if(F.itype && !its(c).has(F.itype)) return false;
     if(F.inst && !c.in.includes(F.inst)) return false;
     if(F.newOnly && !isNew(c)) return false;
     return true;
@@ -393,24 +412,27 @@ function start(D){
   const pubOpts = opt("", "All publications") + pubs.map(p => opt(p.id, shortT(p.title))).join("");
   const years = [...new Set(C.map(c => c.y).filter(Boolean))].sort().reverse();
   const yearOpts = opt("", "All years") + years.map(y => opt(y, y)).join("");
-  const types = [...new Set(C.map(c => c.ty).filter(Boolean))].sort();
+  const ccList = [...new Set(C.flatMap(c => [...ccs(c)]))].sort((a, b) => cname(a).localeCompare(cname(b)));
+  const itList = [...new Set(C.flatMap(c => [...its(c)]))].sort();
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   const instCount = {}; C.forEach(c => c.in.forEach(i => instCount[i] = (instCount[i] || 0) + 1));
   const instTop = Object.keys(instCount).sort((a, b) => instCount[b] - instCount[a]).slice(0, 300);
   $("#fpub").innerHTML = pubOpts; $("#mpub").innerHTML = pubOpts;
   $("#fyear").innerHTML = yearOpts; $("#myear").innerHTML = yearOpts;
-  $("#ftype").innerHTML = opt("", "All types") + types.map(t => opt(t, t)).join("");
+  $("#fcc").innerHTML = opt("", "All countries") + ccList.map(k => opt(k, cname(k))).join("");
+  $("#fit").innerHTML = opt("", "All institution kinds") + itList.map(k => opt(k, cap(k))).join("");
   $("#finst").innerHTML = opt("", "All institutions") + instTop.map(i => opt(i, iname(i))).join("");
   function syncControls(){
     $("#q").value = F.q; $("#fpub").value = F.pub; $("#mpub").value = F.pub; $("#fyear").value = F.year; $("#myear").value = F.year;
-    $("#ftype").value = F.type; $("#fnew").checked = F.newOnly;
+    $("#fcc").value = F.cc; $("#fit").value = F.itype; $("#fnew").checked = F.newOnly;
     if(F.inst && !$("#finst").querySelector(`option[value="${CSS.escape(F.inst)}"]`)) $("#finst").insertAdjacentHTML("beforeend", opt(F.inst, iname(F.inst)));
     $("#finst").value = F.inst;
   }
   const setF = (k, v) => { F[k] = v; shown = 50; syncControls(); renderAll(); };
   const bindF = (id, key, ev = "change") => $(id).addEventListener(ev, e => setF(key, e.target.type === "checkbox" ? e.target.checked : e.target.value));
-  bindF("#q", "q", "input"); bindF("#fpub", "pub"); bindF("#fyear", "year"); bindF("#ftype", "type"); bindF("#finst", "inst"); bindF("#fnew", "newOnly");
+  bindF("#q", "q", "input"); bindF("#fpub", "pub"); bindF("#fyear", "year"); bindF("#fcc", "cc"); bindF("#fit", "itype"); bindF("#finst", "inst"); bindF("#fnew", "newOnly");
   bindF("#mpub", "pub"); bindF("#myear", "year");
-  const clearAll = () => { Object.assign(F, {q:"", pub:"", year:"", type:"", inst:"", newOnly:false}); shown = 50; syncControls(); renderAll(); };
+  const clearAll = () => { Object.assign(F, {q:"", pub:"", year:"", kinds:[], cc:"", itype:"", inst:"", newOnly:false}); shown = 50; syncControls(); renderAll(); };
   $("#reset").addEventListener("click", clearAll); $("#mapreset").addEventListener("click", clearAll);
 
   // ---------- active-filter chips
@@ -418,7 +440,9 @@ function start(D){
     const items = [];
     if(F.pub) items.push(["pub", "Publication: " + shortT(pubById[F.pub].title)]);
     if(F.year) items.push(["year", "Year: " + F.year]);
-    if(F.type) items.push(["type", "Type: " + F.type]);
+    if(F.kinds.length) items.push(["kinds", "Kind: " + F.kinds.map(k => KINDS.find(x => x[0] === k)[1]).join(", ")]);
+    if(F.cc) items.push(["cc", "Country: " + cname(F.cc)]);
+    if(F.itype) items.push(["itype", "Institution kind: " + cap(F.itype)]);
     if(F.inst) items.push(["inst", "Institution: " + iname(F.inst)]);
     if(F.newOnly) items.push(["newOnly", "New since last update"]);
     if(F.q) items.push(["q", "Search: " + F.q]);
@@ -426,7 +450,7 @@ function start(D){
     box.classList.toggle("hidden", !items.length || tab === "cells");
     box.innerHTML = items.map(([k, l]) => `<span class="chip">${esc(l)}<button type="button" data-k="${k}" aria-label="Remove filter: ${esc(l)}">×</button></span>`).join("") +
       (items.length > 1 ? '<button class="btn" type="button" data-k="*">Clear all</button>' : "");
-    box.querySelectorAll("button[data-k]").forEach(b => b.addEventListener("click", () => b.dataset.k === "*" ? clearAll() : setF(b.dataset.k, b.dataset.k === "newOnly" ? false : "")));
+    box.querySelectorAll("button[data-k]").forEach(b => b.addEventListener("click", () => b.dataset.k === "*" ? clearAll() : setF(b.dataset.k, b.dataset.k === "newOnly" ? false : b.dataset.k === "kinds" ? [] : "")));
   }
 
   // ---------- tooltip
@@ -505,7 +529,18 @@ function start(D){
   C.forEach((c, i) => c._i = i);
   const open = {a:new Set(), i:new Set()};   // which rows have their authors / institutions expanded
   let cur = [];
+  function kindPills(){
+    const n = {}; filtered("kinds").forEach(c => n[kindOf(c)] = (n[kindOf(c)] || 0) + 1);
+    const box = $("#kinds");
+    box.innerHTML = '<span class="lbl">Kind:</span>' + KINDS.filter(([k]) => n[k] || F.kinds.includes(k)).map(([k, l]) =>
+      `<button type="button" class="kp${n[k] ? "" : " zero"}" data-k="${k}" aria-pressed="${F.kinds.includes(k)}">${esc(l)}<span class="n">${fmt(n[k] || 0)}</span></button>`).join("");
+    box.querySelectorAll(".kp").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.k; setF("kinds", F.kinds.includes(k) ? F.kinds.filter(x => x !== k) : F.kinds.concat(k));
+      const again = $("#kinds").querySelector(`.kp[data-k="${k}"]`); if(again) again.focus();
+    }));
+  }
   function list(){
+    kindPills();
     cur = filtered();
     $("#count").textContent = `· ${fmt(cur.length)} of ${fmt(C.length)}`;
     $("#ctbl tbody").innerHTML = cur.slice(0, shown).map(c => {
