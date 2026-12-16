@@ -91,7 +91,7 @@ h2{font-size:15px;margin:0 0 10px}
 /* striped rows: every other row is lightly tinted with the card's color, so rows are easy to follow */
 tbody tr:nth-child(even) td{background:var(--bg);background:color-mix(in srgb,var(--cc) 8%,var(--surface))}
 .tab[data-tab="papers"]{--cc:var(--c-blue);--cci:var(--accent-ink)} .tab[data-tab="cells"]{--cc:var(--c-teal);--cci:var(--ink-teal)}
-.tab[data-tab="inst"]{--cc:var(--c-violet);--cci:var(--ink-violet)} .tab[data-tab="map"]{--cc:var(--c-orange);--cci:var(--ink-orange)}
+.tab[data-tab="where"]{--cc:var(--c-orange);--cci:var(--ink-orange)}
 .tab[aria-selected="true"]{border-bottom-color:var(--cc);color:var(--cci)} .tab:hover{color:var(--cci)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}
@@ -186,8 +186,7 @@ svg text{fill:var(--text-2);font-size:11px}
     <button class="tab" role="tab" data-tab="papers" aria-selected="true">Papers</button>
     <button class="tab" role="tab" data-tab="cells" id="tabcells" aria-selected="false">Cell lines</button>
     <button class="tab" role="tab" data-tab="tools" aria-selected="false">Tools</button>
-    <button class="tab" role="tab" data-tab="inst" aria-selected="false">Institutions</button>
-    <button class="tab" role="tab" data-tab="map" aria-selected="false">Map</button>
+    <button class="tab" role="tab" data-tab="where" aria-selected="false">Where</button>
   </nav>
   <div class="chips hidden" id="chips" aria-label="Active filters"></div>
 
@@ -282,8 +281,27 @@ svg text{fill:var(--text-2);font-size:11px}
       <div class="note">"Unverified" means the paper matched the search but its full text could not be read to confirm where the tool is named.</div></section>
   </div>
 
-  <!-- ============ INSTITUTIONS ============ -->
-  <div id="tab-inst" role="tabpanel" class="hidden">
+  <!-- ============ WHERE (map + countries + institutions) ============ -->
+  <div id="tab-where" role="tabpanel" class="hidden">
+    <section class="card" data-cid="map"><h2>Where we are cited <span class="muted" id="mapcount"></span></h2>
+      <div class="filters">
+        <select id="mpub" aria-label="Publication"></select>
+        <select id="myear" aria-label="Year"></select>
+        <button class="btn" id="mapreset" type="button">Reset filters</button>
+      </div>
+      <div class="mapbox"><div id="mapwrap"></div>
+        <div class="zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in">+</button>
+          <button class="btn" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+          <button class="btn" id="zreset" type="button" aria-label="Reset view">&#8962;</button></div></div>
+      <div class="legend" id="maplegend"></div>
+      <div class="note">Each circle is a city; its area shows the number of citing papers, and its color the most common institution type there. Hover for details, click to list the institutions there. Drag to pan, use + and &minus; to zoom.
+        Locations come from OpenAlex and are city-level. Prefer a list? The full institutions table is at the bottom of this page.</div>
+    </section>
+    <div class="grid2">
+      <section class="card" data-cid="maploc"><h2>Top locations</h2><div class="bars" id="toploc"></div></section>
+      <section class="card" data-cid="mapinfo"><h2 id="mapinfo-h">Institutions at a location</h2>
+        <div id="mapinfo"><p class="muted">Click a circle or a location to see the institutions there.</p></div></section>
+    </div>
     <div class="grid2">
       <section class="card" data-cid="countries"><h2>Countries citing us</h2>
         <div class="bars" id="countries"></div>
@@ -308,28 +326,6 @@ svg text{fill:var(--text-2);font-size:11px}
       <div class="note">Respects the filters above (publication, year, type). Click an institution to see the papers it wrote. Click a column to sort.</div></section>
   </div>
 
-  <!-- ============ MAP ============ -->
-  <div id="tab-map" role="tabpanel" class="hidden">
-    <section class="card" data-cid="map"><h2>Where we are cited <span class="muted" id="mapcount"></span></h2>
-      <div class="filters">
-        <select id="mpub" aria-label="Publication"></select>
-        <select id="myear" aria-label="Year"></select>
-        <button class="btn" id="mapreset" type="button">Reset filters</button>
-      </div>
-      <div class="mapbox"><div id="mapwrap"></div>
-        <div class="zoom"><button class="btn" id="zin" type="button" aria-label="Zoom in">+</button>
-          <button class="btn" id="zout" type="button" aria-label="Zoom out">&minus;</button>
-          <button class="btn" id="zreset" type="button" aria-label="Reset view">&#8962;</button></div></div>
-      <div class="legend" id="maplegend"></div>
-      <div class="note">Each circle is a city; its area shows the number of citing papers, and its color the most common institution type there. Hover for details, click to list the institutions there. Drag to pan, use + and &minus; to zoom.
-        Locations come from OpenAlex and are city-level. Prefer a table? See the Institutions tab.</div>
-    </section>
-    <div class="grid2">
-      <section class="card" data-cid="maploc"><h2>Top locations</h2><div class="bars" id="toploc"></div></section>
-      <section class="card" data-cid="mapinfo"><h2 id="mapinfo-h">Institutions at a location</h2>
-        <div id="mapinfo"><p class="muted">Click a circle or a location to see the institutions there.</p></div></section>
-    </div>
-  </div>
 </div>
 <div id="tip" role="tooltip"></div>
 
@@ -405,7 +401,7 @@ function start(D){
     h.classList.add("ch"); h.tabIndex = 0; h.setAttribute("role", "button");
     const key = "ct_c_" + card.dataset.cid;
     const st = store.get(key);
-    if(st === "1" || (st === null && card.dataset.cid === "pubs")) card.classList.add("collapsed");   // the publication list starts closed; citing papers are the main view
+    if(st === "1" || (st === null && (card.dataset.cid === "pubs" || card.dataset.cid === "install"))) card.classList.add("collapsed");   // the publication list starts closed; citing papers are the main view
     const sync = () => h.setAttribute("aria-expanded", String(!card.classList.contains("collapsed")));
     const tog = () => { card.classList.toggle("collapsed"); store.set(key, card.classList.contains("collapsed") ? "1" : "0"); sync(); };
     h.addEventListener("click", tog);
@@ -491,17 +487,20 @@ function start(D){
   // ---------- tabs
   let tab = "papers", shown = 50;
   function showTab(name){
+    if(name === "inst" || name === "map") name = "where";      // the old Institutions and Map tabs are now one
     if(name === "cells" && !hasMentions) name = "papers";
     if(name === "tools" && !(D.tools && D.tools.length)) name = "papers";
     tab = name; store.set("ct_tab", name);
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-    ["papers", "cells", "tools", "inst", "map"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== name));
+    ["papers", "cells", "tools", "where"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== name));
     renderAll();
   }
   document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
   if(!hasMentions) $("#tabcells").classList.add("hidden");
   if(!(D.tools && D.tools.length)) document.querySelector('.tab[data-tab="tools"]').classList.add("hidden");
-  $("#seeall").addEventListener("click", e => { e.preventDefault(); showTab("inst"); });
+  $("#seeall").addEventListener("click", e => { e.preventDefault(); showTab("where");
+    const c = document.querySelector('.card[data-cid="install"]'); c.classList.remove("collapsed"); store.set("ct_c_install", "0");
+    c.scrollIntoView({behavior:"smooth", block:"start"}); });
   const toPapers = () => { showTab("papers"); $("#ctbl").scrollIntoView({behavior:"smooth", block:"start"}); };
 
   // ================= PAPERS =================
@@ -709,7 +708,7 @@ function start(D){
     const rows = Object.entries(L.inst).sort((a, b) => b[1] - a[1]);
     $("#mapinfo").innerHTML = `<p class="small muted" style="margin:0 0 8px">${fmt(L.papers.size)} citing papers · ${fmt(rows.length)} institutions. Click one to read its papers.</p>
       <div class="bars">${rows.slice(0, 30).map(([id, n]) => `<div class="hb" data-i="${esc(id)}"><div class="name">${esc(iname(id))}</div><div class="v">${fmt(n)}</div></div>`).join("")}</div>
-      ${rows.length > 30 ? `<div class="note">…and ${rows.length - 30} more (see the Institutions tab).</div>` : ""}`;
+      ${rows.length > 30 ? `<div class="note">…and ${rows.length - 30} more (see the institutions table at the bottom of this page).</div>` : ""}`;
     $("#mapinfo").querySelectorAll(".hb").forEach(el => el.addEventListener("click", () => { setF("inst", el.dataset.i); toPapers(); }));
     if(focus) zoomTo(Math.max(1, 4 / (MAP0.w / view.w)), px(L), py(L)); else drawMap();
   }
@@ -849,11 +848,10 @@ function start(D){
     if(tab === "papers"){ chart(); topInsts(); pubTable(); list(); }
     else if(tab === "cells"){ if(!cellsReady){ cellsReady = true; cellLines(); } }
     else if(tab === "tools"){ if(!toolsReady){ toolsReady = true; toolsTab(); } }
-    else if(tab === "inst") instTab();
-    else if(tab === "map") mapTab();
+    else if(tab === "where"){ mapTab(); instTab(); }
   }
   const savedTab = store.get("ct_tab");
-  showTab(["papers", "cells", "tools", "inst", "map"].includes(savedTab) ? savedTab : "papers");
+  showTab(["papers", "cells", "tools", "where"].includes(savedTab) ? savedTab : (savedTab === "inst" || savedTab === "map" ? "where" : "papers"));
 }
 </script>
 </body>
