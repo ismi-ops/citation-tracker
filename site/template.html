@@ -509,7 +509,7 @@ function start(D){
     cur = filtered();
     $("#count").textContent = `· ${fmt(cur.length)} of ${fmt(C.length)}`;
     $("#ctbl tbody").innerHTML = cur.slice(0, shown).map(c => {
-      const link = c.doi ? `https://doi.org/${c.doi}` : "";
+      const link = c.doi ? `https://doi.org/${c.doi}` : (c.url || "");
       const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(c.t || "(untitled)")}</a>` : esc(c.t || "(untitled)");
       const key = c._i, hasAu = c.au && c.au.length > 2;
       const btn = (x, label, expanded, tip) => `<button type="button" class="xp" data-x="${x}" data-k="${key}" aria-expanded="${expanded}" title="${esc(tip)}">${label}</button>`;

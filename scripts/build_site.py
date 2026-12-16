@@ -33,7 +33,7 @@ for r in csv.DictReader(open(cit_p, encoding="utf-8")):
     c = citing.get(r["citing_oa_id"])
     if not c:
         c = citing[r["citing_oa_id"]] = {
-            "t": clean(r["citing_title"]), "doi": r["citing_doi"], "d": r["citing_date"], "y": r["citing_year"],
+            "t": clean(r["citing_title"]), "doi": r["citing_doi"], "url": r.get("citing_url", ""), "d": r["citing_date"], "y": r["citing_year"],
             "ty": r["citing_type"], "v": clean_venue(r["venue"]), "fa": r["first_author"], "la": r["last_author"],
             "au": [a for a in r.get("authors", "").split("; ") if a],
             "n": r["n_authors"], "in": [i for i in r.get("inst_ids", "").split(";") if i],

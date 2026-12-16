@@ -66,7 +66,8 @@ for n, w in enumerate(watch, 1):
             if is_excluded([a["author"]["display_name"] for a in auths if a.get("author", {}).get("display_name")], seen.values(), (c.get("doi") or "").replace("https://doi.org/", "")):
                 skipped.add(c["id"]); continue
             ordered = sorted(seen.items(), key=lambda kv: kv[1])[:60]   # cap huge consortium papers
-            loc = (c.get("primary_location") or {}).get("source") or {}
+            pl = c.get("primary_location") or {}
+            loc = pl.get("source") or {}
             key = (w["oa_id"], c["id"])
             rows.append({
                 "cited_oa_id": w["oa_id"], "cited_doi": w["doi"], "cited_title": w["title"],
@@ -74,6 +75,8 @@ for n, w in enumerate(watch, 1):
                 "citing_title": c.get("title") or "", "citing_date": c.get("publication_date") or "",
                 "citing_year": c.get("publication_year") or "", "citing_type": c.get("type") or "",
                 "venue": loc.get("display_name") or "",
+                # papers without a DOI (theses, some conference items) still get a link: the repository page, else OpenAlex
+                "citing_url": "" if c.get("doi") else (pl.get("landing_page_url") or c["id"]),
                 "authors": "; ".join(a["author"]["display_name"] for a in auths if a.get("author", {}).get("display_name")),
                 "first_author": auths[0]["author"]["display_name"] if auths else "",
                 "last_author": auths[-1]["author"]["display_name"] if auths else "",
