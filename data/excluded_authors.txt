@@ -1,4 +1,4 @@
-# Citing papers are also left out when ALL of these people are authors (an Allen Institute affiliation, other than the Allen Institute for AI, already counts as ours).
+# Citing papers are also left out when ALL of these people are authors (an Allen Institute for Cell Science affiliation already counts as ours; other Allen groups stay in).
 # One name per line; * matches anything; case and accents are ignored. Lines starting with # are notes.
 matheus* viana
 suraj mishra

@@ -24,12 +24,12 @@ def norm(name):
     return "".join(ch for ch in unicodedata.normalize("NFKD", name.lower()) if not unicodedata.combining(ch)).strip()
 excluded = [norm(l) for l in open(excl_p, encoding="utf-8").read().splitlines() if l.strip() and not l.startswith("#")] if excl_p and os.path.exists(excl_p) else []
 def is_ours_inst(name):
-    """Allen Institute (Seattle: Cell Science, Brain Science, Neural Dynamics, ...) but NOT the Allen Institute for AI (AI2)."""
-    n = name.lower()
-    return n.startswith("allen institute") and not re.search(r"\bai\b|\bai2\b|artificial intelligence", n)
+    """Only the Allen Institute for Cell Science counts as ours. Brain Science, Neural Dynamics, the plain
+    "Allen Institute" label and the Allen Institute for AI are other groups, so their papers stay in."""
+    return name.lower().startswith("allen institute for cell science")
 
 def is_excluded(author_names, inst_names):
-    """Left out as our own work when an Allen Institute (Seattle) affiliation is listed, or when ALL the listed people
+    """Left out as our own work when the Allen Institute for Cell Science is listed as an affiliation, or when ALL the listed people
     are authors. (The people alone are not enough when only some appear: they can be namesakes or collaborators.)"""
     if any(is_ours_inst(i) for i in inst_names):
         return True
