@@ -1,12 +1,12 @@
 """Fetch abstracts of the citing papers from OpenAlex (no key needed).
 Usage: python3 -I fetch_abstracts.py citations.csv abstracts.csv
-Incremental: only papers not already in abstracts.csv are looked up (a paper with no abstract is stored as empty).
+Incremental: only papers not already in abstracts.csv (or stored cut short) are looked up (a paper with no abstract is stored as empty).
 OpenAlex ships abstracts as an inverted index (word -> positions); this puts the words back in order.
 """
 import csv, json, os, sys, time, urllib.request
 
 cit_p, out_p = sys.argv[1:3]
-MAX_CHARS = 1500
+MAX_CHARS = 10000      # only a safety net: abstracts are kept whole (the page compresses them)
 
 def get(url):
     err = None
@@ -37,7 +37,7 @@ if os.path.exists(out_p):
     for r in csv.DictReader(open(out_p, encoding="utf-8")):
         have[r["citing_oa_id"]] = r["abstract"]
 ids = sorted({r["citing_oa_id"] for r in csv.DictReader(open(cit_p, encoding="utf-8"))})
-todo = [i for i in ids if i not in have]
+todo = [i for i in ids if i not in have or have[i].endswith(" …")]   # also redo abstracts an older version cut short
 print(len(ids), "citing papers;", len(todo), "abstracts to fetch", flush=True)
 
 for k in range(0, len(todo), 50):

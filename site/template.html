@@ -131,7 +131,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 mark{background:#FFEB23;color:#191919;border-radius:2px;padding:0 2px}
 details summary{cursor:pointer;color:var(--accent-ink);font-size:12px}
 details p{margin:4px 0 0;font-size:12px;color:var(--text-2)}
-.abs{margin-top:4px} .abs p{max-width:60ch;line-height:1.4}
+.absbtn{margin-top:4px}
+tbody tr.pad{display:none}   /* keeps the row striping in step when an abstract row is open */
+tbody tr.absrow td{background:color-mix(in srgb,var(--cc) 5%,var(--surface))!important;padding-top:2px;padding-bottom:14px}
+.absbox{max-width:80ch;border-left:3px solid var(--cc);padding:2px 0 2px 16px}
+.absbox .abslabel{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cci);margin-bottom:4px}
+.absbox p{margin:0 0 8px;font-size:14px;line-height:1.6;color:var(--text)}
 .muted{color:var(--text-2)} .small{font-size:12px}
 .selstrip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px}
 .bars{display:flex;flex-direction:column;gap:6px}
@@ -558,7 +563,7 @@ function start(D){
   $("#pubclear").addEventListener("click", () => setF("pub", ""));
 
   C.forEach((c, i) => c._i = i);
-  const open = {a:new Set(), i:new Set()};   // which rows have their authors / institutions expanded
+  const open = {a:new Set(), i:new Set(), b:new Set()};   // which rows have their authors / institutions expanded
   let cur = [];
   function kindPills(){
     const n = {}; filtered("kinds").forEach(c => n[kindOf(c)] = (n[kindOf(c)] || 0) + 1);
@@ -591,8 +596,9 @@ function start(D){
       else inst = c.in.slice(0, 3).map(i => esc(iname(i))).join("; ") + (c.in.length > 3 ? " " + btn("i", "+" + (c.in.length - 3), false, "Show all " + c.in.length + " institutions") : "");
       const cites = c.p.map(p => { const pb = pubById[p], t = esc(pb.title);
         return `<div class="cite">${pb.doi ? `<a href="https://doi.org/${esc(pb.doi)}" target="_blank" rel="noopener">${t}</a>` : t}</div>`; }).join("");
-      return `<tr><td class="num">${esc(c.d)}</td><td>${isNew(c) ? '<span class="badge">NEW</span>' : ""}${title}<div class="small muted">${esc(c.ty)}</div>${c.ab ? `<details class="abs"><summary>Abstract</summary><p>${esc(c.ab)}</p></details>` : ""}</td>
-        <td>${au}</td><td>${inst}</td><td>${esc(c.v)}</td><td class="small" style="min-width:220px">${cites}</td></tr>`;
+      return `<tr><td class="num">${esc(c.d)}</td><td>${isNew(c) ? '<span class="badge">NEW</span>' : ""}${title}<div class="small muted">${esc(c.ty)}</div>${c.ab ? `<div class="absbtn">${btn("b", open.b.has(key) ? "Hide abstract" : "Abstract", open.b.has(key), open.b.has(key) ? "Close the abstract" : "Read the abstract")}</div>` : ""}</td>
+        <td>${au}</td><td>${inst}</td><td>${esc(c.v)}</td><td class="small" style="min-width:220px">${cites}</td></tr>` +
+        (c.ab && open.b.has(key) ? `<tr class="absrow"><td></td><td colspan="5"><div class="absbox"><div class="abslabel">Abstract</div><p>${esc(c.ab)}</p>${link ? `<a class="small" href="${esc(link)}" target="_blank" rel="noopener">Read the full paper ↗</a>` : ""}</div></td></tr><tr class="pad"></tr>` : "");
     }).join("") || '<tr><td colspan="6" class="muted">No papers match these filters.</td></tr>';
     $("#more").classList.toggle("hidden", cur.length <= shown);
     $("#more").textContent = `Show more (${fmt(cur.length - shown)} left)`;
@@ -607,8 +613,8 @@ function start(D){
   });
   $("#csv").addEventListener("click", () => {
     const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const head = ["date", "title", "doi", "type", "venue", "first_author", "last_author", "institutions", "cites", "first_seen", "all_authors"];
-    const lines = [head.join(",")].concat(cur.map(c => [c.d, c.t, c.doi, c.ty, c.v, c.fa, c.la, c.in.map(iname).join("; "), c.p.map(p => pubById[p].title).join(" | "), c.fs, (c.au || []).join("; ")].map(q).join(",")));
+    const head = ["date", "title", "doi", "type", "venue", "first_author", "last_author", "institutions", "cites", "first_seen", "all_authors", "abstract"];
+    const lines = [head.join(",")].concat(cur.map(c => [c.d, c.t, c.doi, c.ty, c.v, c.fa, c.la, c.in.map(iname).join("; "), c.p.map(p => pubById[p].title).join(" | "), c.fs, (c.au || []).join("; "), c.ab || ""].map(q).join(",")));
     download("citing-papers.csv", lines.join("\n"));
   });
   function download(name, text){
