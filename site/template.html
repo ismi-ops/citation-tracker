@@ -116,7 +116,7 @@ tbody tr:nth-child(even) td{background:var(--bg);background:color-mix(in srgb,va
 label.chk{display:flex;gap:6px;align-items:center;color:var(--text-2)}
 table{width:100%;border-collapse:collapse}
 th{font-weight:600;text-align:left;color:var(--text-2);font-size:12px;border-bottom:1px solid var(--border);padding:6px 8px;white-space:nowrap}
-th.s{cursor:pointer} th.s:hover{color:var(--text)}
+th.s{cursor:pointer} th.s::after{content:attr(data-arrow)} tr.grp td{background:var(--surface-2,transparent)!important;padding-top:10px} th.s:hover{color:var(--text)}
 td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
 tr.clk{cursor:pointer}
 tbody tr.clk:hover td,tbody tr.sel td{background:var(--bg);background:color-mix(in srgb,var(--cc) 18%,var(--surface))}
@@ -228,8 +228,11 @@ svg text{fill:var(--text-2);font-size:11px}
     <section class="card" data-cid="pubs"><h2>Publications tracked <span class="muted" id="pubcount"></span></h2>
       <div class="selstrip hidden" id="pubsel"><span>Showing only the selected publication. The others are hidden.</span>
         <button class="btn" id="pubclear" type="button">Clear (show all)</button></div>
+      <div class="filters" style="margin-bottom:8px"><input type="search" id="pubq" placeholder="Search publications" aria-label="Search publications">
+        <select id="pubven" aria-label="Journal"></select>
+        <label class="small"><input type="checkbox" id="pubgrp"> Group by year</label></div>
       <div class="scroll"><table id="pubtbl"><thead><tr>
-        <th>Publication</th><th class="num">Year</th><th class="num">Citing papers</th><th class="num">Last 12 months</th>
+        <th class="s" data-s="title">Publication</th><th class="s num" data-s="year">Year</th><th class="s num" data-s="n">Citing papers</th><th class="s num" data-s="rec">Last 12 months</th>
       </tr></thead><tbody></tbody></table></div>
       <div class="note" id="pubnote">Click a publication to see only the papers that cite it.</div></section>
 
@@ -548,19 +551,33 @@ function start(D){
   function pubTable(){
     const cnt = {}, rec = {};
     C.forEach(c => c.p.forEach(p => { cnt[p] = (cnt[p] || 0) + 1; if(c.d && ago(c.d) <= 365) rec[p] = (rec[p] || 0) + 1; }));
-    const all = pubs.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0));
+    const V = (pubTable.v = pubTable.v || {sort:"n", dir:-1, q:"", ven:"", grp:false});
+    const vs = $("#pubven");
+    if(!vs.options.length) vs.innerHTML = '<option value="">All journals</option>' + [...new Set(pubs.map(p => p.venue).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    const key = {title:p => p.title.toLowerCase(), year:p => +p.year || 0, n:p => cnt[p.id] || 0, rec:p => rec[p.id] || 0}[V.sort];
+    const q = V.q.toLowerCase();
+    let all = pubs.filter(p => (!V.ven || p.venue === V.ven) && (!q || (p.title + " " + p.venue).toLowerCase().includes(q)));
+    all.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * V.dir || (cnt[b.id] || 0) - (cnt[a.id] || 0); });
+    document.querySelectorAll("#pubtbl th.s").forEach(th => { const on = th.dataset.s === V.sort; th.setAttribute("aria-sort", on ? (V.dir > 0 ? "ascending" : "descending") : "none"); th.dataset.arrow = on ? (V.dir > 0 ? " ▲" : " ▼") : ""; });
     const rows = F.pub ? all.filter(p => p.id === F.pub) : all;
     $("#pubsel").classList.toggle("hidden", !F.pub);
     $("#pubcount").textContent = `· ${pubs.length} tracked`;
     $("#pubnote").textContent = F.pub ? "Press Clear to bring the full list back." : "Click a publication to see only the papers that cite it.";
-    $("#pubtbl tbody").innerHTML = rows.map(p => `<tr class="clk${F.pub === p.id ? " sel" : ""}" data-p="${p.id}">
+    let lastY = null;
+    $("#pubtbl tbody").innerHTML = rows.map(p => (V.grp && V.sort === "year" && p.year !== lastY ? (lastY = p.year, `<tr class="grp"><td colspan="4"><b>${esc(p.year)}</b></td></tr>`) : "") + `<tr class="clk${F.pub === p.id ? " sel" : ""}" data-p="${p.id}">
       <td>${esc(p.title)}<div class="small muted">${esc(p.venue)}${p.doi ? ` · <a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(p.doi)}</a>` : ""}</div></td>
-      <td class="num">${esc(p.year)}</td><td class="num">${fmt(cnt[p.id] || 0)}</td><td class="num">${fmt(rec[p.id] || 0)}</td></tr>`).join("");
-    $("#pubtbl tbody").querySelectorAll("tr").forEach(tr => tr.addEventListener("click", () => {
+      <td class="num">${esc(p.year)}</td><td class="num">${fmt(cnt[p.id] || 0)}</td><td class="num">${fmt(rec[p.id] || 0)}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No publications match.</td></tr>';
+    $("#pubtbl tbody").querySelectorAll("tr[data-p]").forEach(tr => tr.addEventListener("click", () => {
       const was = F.pub === tr.dataset.p; setF("pub", was ? "" : tr.dataset.p);
       if(!was) $("#ctbl").scrollIntoView({behavior:"smooth", block:"start"}); }));
   }
   $("#pubclear").addEventListener("click", () => setF("pub", ""));
+  document.querySelectorAll("#pubtbl th.s").forEach(th => th.addEventListener("click", () => { const V = pubTable.v, k = th.dataset.s;
+    V.dir = V.sort === k ? -V.dir : (k === "title" ? 1 : -1); V.sort = k; if(k === "year") V.grp = $("#pubgrp").checked; pubTable(); }));
+  $("#pubq").addEventListener("input", e => { pubTable.v.q = e.target.value; pubTable(); });
+  $("#pubven").addEventListener("change", e => { pubTable.v.ven = e.target.value; pubTable(); });
+  $("#pubgrp").addEventListener("change", e => { const V = pubTable.v; V.grp = e.target.checked;
+    if(V.grp && V.sort !== "year"){ V.sort = "year"; V.dir = -1; } pubTable(); });
 
   C.forEach((c, i) => c._i = i);
   const open = {a:new Set(), i:new Set(), b:new Set()};   // which rows have their authors / institutions expanded
