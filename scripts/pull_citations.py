@@ -28,9 +28,15 @@ def is_ours_inst(name):
     "Allen Institute" label and the Allen Institute for AI are other groups, so their papers stay in."""
     return name.lower().startswith("allen institute for cell science")
 
-def is_excluded(author_names, inst_names):
+keep_p = os.path.join(os.path.dirname(os.path.abspath(excl_p)), "keep_citing_dois.txt") if excl_p else None
+keep_dois = {l.strip().lower() for l in open(keep_p, encoding="utf-8")
+             if l.strip() and not l.startswith("#")} if keep_p and os.path.exists(keep_p) else set()
+
+def is_excluded(author_names, inst_names, doi=""):
     """Left out as our own work when the Allen Institute for Cell Science is listed as an affiliation, or when ALL the listed people
     are authors. (The people alone are not enough when only some appear: they can be namesakes or collaborators.)"""
+    if doi and doi.lower() in keep_dois:      # hand-picked papers that stay in despite the rule
+        return False
     if any(is_ours_inst(i) for i in inst_names):
         return True
     hit = {pat for pat in excluded if any(fnmatch.fnmatch(norm(a), pat) for a in author_names)}
@@ -57,7 +63,7 @@ for n, w in enumerate(watch, 1):
                 for i in a.get("institutions", []):
                     if i.get("id") and i.get("display_name"):
                         seen[i["id"].rsplit("/", 1)[-1]] = i["display_name"]
-            if is_excluded([a["author"]["display_name"] for a in auths if a.get("author", {}).get("display_name")], seen.values()):
+            if is_excluded([a["author"]["display_name"] for a in auths if a.get("author", {}).get("display_name")], seen.values(), (c.get("doi") or "").replace("https://doi.org/", "")):
                 skipped.add(c["id"]); continue
             ordered = sorted(seen.items(), key=lambda kv: kv[1])[:60]   # cap huge consortium papers
             loc = (c.get("primary_location") or {}).get("source") or {}
