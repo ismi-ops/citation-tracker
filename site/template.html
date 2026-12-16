@@ -199,14 +199,6 @@ svg text{fill:var(--text-2);font-size:11px}
         <div class="note">Click one to filter. <a href="#" id="seeall">See all institutions →</a></div></section>
     </div>
 
-    <section class="card" data-cid="pubs"><h2>Publications tracked</h2>
-      <div class="selstrip hidden" id="pubsel"><span>Showing only the selected publication. The others are hidden.</span>
-        <button class="btn" id="pubclear" type="button">Clear (show all)</button></div>
-      <div class="scroll"><table id="pubtbl"><thead><tr>
-        <th>Publication</th><th class="num">Year</th><th class="num">Citing papers</th><th class="num">Last 12 months</th>
-      </tr></thead><tbody></tbody></table></div>
-      <div class="note" id="pubnote">Click a publication to see only the papers that cite it.</div></section>
-
     <section class="card" data-cid="citing"><h2>Citing papers <span class="muted" id="count"></span></h2>
       <div class="filters">
         <input type="search" id="q" placeholder="Search title, author, institution, venue" aria-label="Search">
@@ -226,6 +218,14 @@ svg text{fill:var(--text-2);font-size:11px}
       <p><button class="btn hidden" id="more" type="button">Show more</button></p>
       <div class="note">Source: OpenAlex. Counts can run a few percent below OpenAlex's headline numbers and some very recent papers appear with a delay.
         Preprints, reviews and theses are included; use the Type filter to narrow.</div></section>
+    <section class="card" data-cid="pubs"><h2>Publications tracked <span class="muted" id="pubcount"></span></h2>
+      <div class="selstrip hidden" id="pubsel"><span>Showing only the selected publication. The others are hidden.</span>
+        <button class="btn" id="pubclear" type="button">Clear (show all)</button></div>
+      <div class="scroll"><table id="pubtbl"><thead><tr>
+        <th>Publication</th><th class="num">Year</th><th class="num">Citing papers</th><th class="num">Last 12 months</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="note" id="pubnote">Click a publication to see only the papers that cite it.</div></section>
+
   </div>
 
   <!-- ============ CELL LINES ============ -->
@@ -376,7 +376,8 @@ function start(D){
     const h = card.querySelector(":scope > h2"); if(!h) return;
     h.classList.add("ch"); h.tabIndex = 0; h.setAttribute("role", "button");
     const key = "ct_c_" + card.dataset.cid;
-    if(store.get(key) === "1") card.classList.add("collapsed");
+    const st = store.get(key);
+    if(st === "1" || (st === null && card.dataset.cid === "pubs")) card.classList.add("collapsed");   // the publication list starts closed; citing papers are the main view
     const sync = () => h.setAttribute("aria-expanded", String(!card.classList.contains("collapsed")));
     const tog = () => { card.classList.toggle("collapsed"); store.set(key, card.classList.contains("collapsed") ? "1" : "0"); sync(); };
     h.addEventListener("click", tog);
@@ -516,6 +517,7 @@ function start(D){
     const all = pubs.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0));
     const rows = F.pub ? all.filter(p => p.id === F.pub) : all;
     $("#pubsel").classList.toggle("hidden", !F.pub);
+    $("#pubcount").textContent = `· ${pubs.length} tracked`;
     $("#pubnote").textContent = F.pub ? "Press Clear to bring the full list back." : "Click a publication to see only the papers that cite it.";
     $("#pubtbl tbody").innerHTML = rows.map(p => `<tr class="clk${F.pub === p.id ? " sel" : ""}" data-p="${p.id}">
       <td>${esc(p.title)}<div class="small muted">${esc(p.venue)}${p.doi ? ` · <a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(p.doi)}</a>` : ""}</div></td>
