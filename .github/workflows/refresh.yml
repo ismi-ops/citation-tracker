@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main        # always start from the newest main: queued runs otherwise build from an older commit and clash when saving data
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -65,7 +67,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "chore: refresh citation data"
-          git pull --rebase -q origin main || true
+          git pull --rebase -q -X theirs origin main || { git rebase --abort 2>/dev/null; git pull --no-rebase -q -X ours origin main; }
           git push
       - name: Stop here if the refresh failed
         if: steps.refresh.outcome != 'success'
